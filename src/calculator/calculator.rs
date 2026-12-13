@@ -27,17 +27,6 @@ pub const OPERATORS: [Operator; 5] = [
         right_associative: false,
         precedence: 3,
     },
-    // Prob should remove parentheses from operators?
-    // Operator {
-    //     operator: "(",
-    //     right_associative: false,
-    //     precedence: 0,
-    // },
-    // Operator {
-    //     operator: ")",
-    //     right_associative: false,
-    //     precedence: 0,
-    // },
     Operator {
         operator: "^",
         right_associative: true,
@@ -45,11 +34,59 @@ pub const OPERATORS: [Operator; 5] = [
     },
 ];
 
+pub struct FUNCTION {
+    pub function: &'static str,
+    pub args: u8,
+}
+
 // Stores mathematical functions that the program is able to process
-const FUNCTIONS: [&str; 9] = [
+pub const FUNCTIONS: [FUNCTION; 11] = [
     // Trig functions
-    "sin", "cos", "tan", "asin", "acos", "atan", // General functions
-    "max", "min", "mean",
+    FUNCTION {
+        function: "sin",
+        args: 1
+    },
+    FUNCTION {
+        function: "cos",
+        args: 1
+    },
+    FUNCTION {
+        function: "tan",
+        args: 1
+    },
+    FUNCTION {
+        function: "asin",
+        args: 1
+    },
+    FUNCTION {
+        function: "acos",
+        args: 1
+    },
+    FUNCTION {
+        function: "atan",
+        args: 1
+    },
+    // Statistical functions
+    FUNCTION {
+        function: "max",
+        args: 1
+    },
+    FUNCTION {
+        function: "min",
+        args: 1
+    },
+    FUNCTION {
+        function: "mean",
+        args: 1
+    },
+    FUNCTION {
+        function: "median",
+        args: 1
+    },
+    FUNCTION {
+        function: "mode",
+        args: 1
+    },
 ];
 
 // Convert the infix tokens to postfix for evaluation
@@ -67,7 +104,7 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
                 output.push(t);
             }
             // Functions are pushed directly to operator stack
-            t if FUNCTIONS.contains(&&t.as_str()) => {
+            t if FUNCTIONS.iter().any(|f| f.function == t.as_str()) => {
                 operators.push(t);
             }
             // If token is operator
@@ -83,7 +120,7 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
                         .find(|o| o.operator == o2)
                         .map(|o| o.precedence)
                         // Check if function
-                        .or_else(|| FUNCTIONS.iter().any(|f| *f == o2).then_some(1))
+                        .or_else(|| FUNCTIONS.iter().any(|f| f.function == o2).then_some(1))
                         .unwrap();
 
                     if o2_precedence < o1.precedence
@@ -113,7 +150,7 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
                 // Can just discard it
                 operators.pop().unwrap();
 
-                if operators.len() > 0 && FUNCTIONS.contains(&operators.last().unwrap().as_str()) {
+                if operators.len() > 0 && FUNCTIONS.iter().any(|f| f.function == operators.last().unwrap().as_str()) {
                     output.push(operators.pop().unwrap())
                 }
             }

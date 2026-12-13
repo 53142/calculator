@@ -22,6 +22,28 @@ fn main() {
             "3".to_string(),
             "/".to_string(),
             "1".to_string(),
+            "-".to_string(),
+            "sin".to_string(),
+            "(".to_string(),
+            "3".to_string(),
+            ")".to_string(),
+        ])
+    );
+
+    // Should evaluate to 3
+    println!(
+        "{:?}",
+        calculator::evaluate::evaluate(vec![
+            "2".to_string(),
+            "2".to_string(),
+            "+".to_string(),
+            "3".to_string(),
+            "1".to_string(),
+            "/".to_string(),
+            "-".to_string(),
+            "3".to_string(),
+            "sin".to_string(),
+            "-".to_string(),
         ])
     )
 }
