@@ -1,48 +1,5 @@
-// Calculator code
-
-struct Operator {
-    operator: &'static str,
-    right_associative: bool, // group from right to left when evaluating. Ex: '^'
-}
-
-const OPERATORS: [Operator; 9] = [
-    Operator {
-        operator: "+",
-        right_associative: false,
-    },
-    Operator {
-        operator: "-",
-        right_associative: false,
-    },
-    Operator {
-        operator: "*",
-        right_associative: false,
-    },
-    Operator {
-        operator: "/",
-        right_associative: false,
-    },
-    Operator {
-        operator: "(",
-        right_associative: false,
-    },
-    Operator {
-        operator: ")",
-        right_associative: false,
-    },
-    Operator {
-        operator: "^",
-        right_associative: true,
-    },
-    Operator {
-        operator: "sin",
-        right_associative: false,
-    },
-    Operator {
-        operator: "cos",
-        right_associative: false,
-    },
-];
+use crate::calculator::calculator::OPERATORS;
+// Stores tokenization code for the calculator
 
 // Convert input string to tokens that can be parsed by the program
 pub fn tokenize(input: String) -> Vec<String> {
@@ -113,13 +70,3 @@ pub fn tokenize(input: String) -> Vec<String> {
 
     output
 }
-
-// // Convert the infix tokens to postfix for evaluation
-// fn infix_to_postfix(input: Vec<&'static str>) -> Vec<&'static str> {
-
-// }
-
-// // Evaluate a postfix expressionm giving a final result
-// fn evaluate_expression(input: Vec<&'static str>) -> f128 {
-//   // parse postfix
-// }
