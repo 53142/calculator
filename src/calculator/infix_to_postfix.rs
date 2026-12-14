@@ -1,93 +1,4 @@
-// Calculator code
-
-pub struct Operator {
-    pub operator: &'static str,
-    pub right_associative: bool, // group from right to left when evaluating. Ex: '^'
-    pub precedence: u8,          // greater means that operation is performed first
-}
-
-pub const OPERATORS: [Operator; 5] = [
-    Operator {
-        operator: "+",
-        right_associative: false,
-        precedence: 1,
-    },
-    Operator {
-        operator: "-",
-        right_associative: false,
-        precedence: 1,
-    },
-    Operator {
-        operator: "*",
-        right_associative: false,
-        precedence: 2,
-    },
-    Operator {
-        operator: "/",
-        right_associative: false,
-        precedence: 3,
-    },
-    Operator {
-        operator: "^",
-        right_associative: true,
-        precedence: 4,
-    },
-];
-
-pub struct FUNCTION {
-    pub function: &'static str,
-    pub args: u8,
-}
-
-// Stores mathematical functions that the program is able to process
-pub const FUNCTIONS: [FUNCTION; 11] = [
-    // Trig functions
-    FUNCTION {
-        function: "sin",
-        args: 1
-    },
-    FUNCTION {
-        function: "cos",
-        args: 1
-    },
-    FUNCTION {
-        function: "tan",
-        args: 1
-    },
-    FUNCTION {
-        function: "asin",
-        args: 1
-    },
-    FUNCTION {
-        function: "acos",
-        args: 1
-    },
-    FUNCTION {
-        function: "atan",
-        args: 1
-    },
-    // Statistical functions
-    FUNCTION {
-        function: "max",
-        args: 1
-    },
-    FUNCTION {
-        function: "min",
-        args: 1
-    },
-    FUNCTION {
-        function: "mean",
-        args: 1
-    },
-    FUNCTION {
-        function: "median",
-        args: 1
-    },
-    FUNCTION {
-        function: "mode",
-        args: 1
-    },
-];
+use crate::calculator::model::{FUNCTIONS, OPERATORS};
 
 // Convert the infix tokens to postfix for evaluation
 // Uses the Shunting Yard Algorithm
@@ -98,6 +9,7 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
     let mut operators = Vec::new();
 
     for token in input {
+        // println!("token: {}", token);
         match token {
             // If token is number, can directly push to output
             t if t.parse::<f32>().is_ok() => {
@@ -150,7 +62,11 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
                 // Can just discard it
                 operators.pop().unwrap();
 
-                if operators.len() > 0 && FUNCTIONS.iter().any(|f| f.function == operators.last().unwrap().as_str()) {
+                if operators.len() > 0
+                    && FUNCTIONS
+                        .iter()
+                        .any(|f| f.function == operators.last().unwrap().as_str())
+                {
                     output.push(operators.pop().unwrap())
                 }
             }
@@ -171,8 +87,3 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
 
     output
 }
-
-// // Evaluate a postfix expressionm giving a final result
-// fn evaluate_expression(input: Vec<&'static str>) -> f128 {
-//   // parse postfix
-// }

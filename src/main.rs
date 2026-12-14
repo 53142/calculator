@@ -1,49 +1,21 @@
+use std::io::{self, Write};
+
 mod calculator;
 
 // Main function to handle user input and interfacing with calculator
 fn main() {
-    println!("Enter an expression to evaluate:");
+    print!("Enter an expression to evaluate: ");
+    // Immediately display print output
+    std::io::stdout().flush().expect("Could not flush stdout!");
 
-    // // Tokenization test
-    // println!(
-    //     "{:?}",
-    //     calculator::tokenize("122222222221.032+31.123/2*x.4sin*4-^3".to_string())
-    // );
+    let mut input = String::new();
+    io::stdin()
+        .read_line(&mut input)
+        .expect("Failed to read line!");
 
+    // Print answer
     println!(
         "{:?}",
-        calculator::calculator::infix_to_postfix(vec![
-            "(".to_string(),
-            "2".to_string(),
-            "+".to_string(),
-            "2".to_string(),
-            ")".to_string(),
-            "-".to_string(),
-            "3".to_string(),
-            "/".to_string(),
-            "1".to_string(),
-            "-".to_string(),
-            "sin".to_string(),
-            "(".to_string(),
-            "3".to_string(),
-            ")".to_string(),
-        ])
+        calculator::evaluate::evaluate(calculator::infix_to_postfix::infix_to_postfix(calculator::tokenize::tokenize(input)))
     );
-
-    // Should evaluate to 3
-    println!(
-        "{:?}",
-        calculator::evaluate::evaluate(vec![
-            "2".to_string(),
-            "2".to_string(),
-            "+".to_string(),
-            "3".to_string(),
-            "1".to_string(),
-            "/".to_string(),
-            "-".to_string(),
-            "3".to_string(),
-            "sin".to_string(),
-            "-".to_string(),
-        ])
-    )
 }
