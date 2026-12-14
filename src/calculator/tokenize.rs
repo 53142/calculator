@@ -15,11 +15,11 @@ pub fn tokenize(input: String) -> Vec<String> {
     let mut prev_token: Option<char> = None;
 
     for char in input {
-        println!("char: {char}");
+        // println!("char: {char}");
         match char {
             // See if the char is a single operator
             c if OPERATORS.iter().any(|o| o.operator == c.to_string()) => {
-                println!("Operator");
+                // println!("Operator");
                 // Number & multichar operators done now so add it to the output
                 if !num.is_empty() {
                     output.push(num.iter().collect());
@@ -41,7 +41,7 @@ pub fn tokenize(input: String) -> Vec<String> {
                             .any(|o| o.operator == prev_token.unwrap().to_string())
                         || prev_token.unwrap().to_string() == "(")
                 {
-                    println!("Unary minus");
+                    // println!("Unary minus");
                     output.push("u-".to_string());
                 } else {
                     output.push(char.to_string());
@@ -49,7 +49,7 @@ pub fn tokenize(input: String) -> Vec<String> {
             }
             // Number or part of number
             '0'..='9' | '.' => {
-                println!("Num");
+                // println!("Num");
                 // End of multichar operators
                 if !operators.is_empty() {
                     output.push(operators.iter().collect());
@@ -87,7 +87,7 @@ pub fn tokenize(input: String) -> Vec<String> {
             c if c.is_whitespace() => {}
             // Add other chars to just be in array
             _ => {
-                println!("Other char: {}", char);
+                // println!("Other char: {}", char);
                 // Finish num
                 if !num.is_empty() {
                     output.push(num.iter().collect());

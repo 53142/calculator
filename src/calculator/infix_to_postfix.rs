@@ -9,11 +9,11 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
     let mut operators = Vec::new();
 
     for token in input {
-        println!("token: {}", token);
+        // println!("token: {}", token);
         match token {
             // If token is number, can directly push to output
             t if t.parse::<f32>().is_ok() => {
-                println!("Detected number");
+                // println!("Detected number");
                 output.push(t);
             }
             // Functions are pushed directly to operator stack
@@ -22,29 +22,37 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
             }
             // If token is operator
             t if let Some(o1) = OPERATORS.iter().find(|o| o.operator == t.as_str()) => {
-                println!("Detected operator");
-                while let Some(o2) = operators.last() {
-                    if o2 == "(" {
-                        break;
+                // println!("Detected operator!");
+
+                // Unary minus operators apply to future operand so don't need to pop existing ones
+                // Fixes issues like -3^2 equaling 9 instead of -9
+                if o1.operator != "u-" {
+                    while let Some(o2) = operators.last() {
+                        // println!("Operator from list: {o2}");
+                        if o2 == "(" {
+                            break;
+                        }
+
+                        let o2_precedence = OPERATORS
+                            .iter()
+                            // Check if operator
+                            .find(|o| o.operator == o2)
+                            .map(|o| o.precedence)
+                            // Check if function (functions all have a precedence of 1)
+                            .or_else(|| FUNCTIONS.iter().any(|f| f.function == o2).then_some(1))
+                            .unwrap();
+                        if o2_precedence < o1.precedence
+                            || (o2_precedence == o1.precedence && o1.right_associative)
+                        {
+                            break;
+                        }
+
+                        let a = operators.pop().expect("Invalid operator");
+                        // println!("Adding operator: {:?} to output: {:?}", a, output);
+                        output.push(a);
                     }
-
-                    let o2_precedence = OPERATORS
-                        .iter()
-                        // Check if operator
-                        .find(|o| o.operator == o2)
-                        .map(|o| o.precedence)
-                        // Check if function
-                        .or_else(|| FUNCTIONS.iter().any(|f| f.function == o2).then_some(1))
-                        .unwrap();
-
-                    if o2_precedence < o1.precedence
-                        && (o2_precedence != o1.precedence || o1.right_associative)
-                    {
-                        break;
-                    }
-
-                    output.push(operators.pop().expect("Invalid operator"));
                 }
+
                 operators.push(o1.operator.to_string());
             }
             t if t == "," => {
@@ -73,8 +81,11 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
                 }
             }
             // If token is a constant, treat it as a number, replacing it with its value
-            t if let Some(c) = CONSTANTS.iter().find(|c| c.constant.to_ascii_lowercase() == t.to_ascii_lowercase()) => {
-                println!("Detected constant");
+            t if let Some(c) = CONSTANTS
+                .iter()
+                .find(|c| c.constant.to_ascii_lowercase() == t.to_ascii_lowercase()) =>
+            {
+                // println!("Detected constant");
                 output.push(c.value.to_string());
             }
             // Maybe change this to probably fail silently or something

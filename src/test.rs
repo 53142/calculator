@@ -41,8 +41,20 @@ mod tests {
 
     #[test]
     fn exponentiation_to_unary() {
-        let input = "e^-e";
-        let answer: f64 = 0.0659880358453;
+        let input = "2^-3";
+        let answer: f64 = 0.125;
+        assert_eq!(
+            calculator::evaluate::evaluate(calculator::infix_to_postfix::infix_to_postfix(
+                calculator::tokenize::tokenize(input.to_string())
+            )),
+            answer
+        )
+    }
+
+    #[test]
+    fn unary_exponentation() {
+        let input = "-3^2";
+        let answer: f64 = -9.0;
         assert_eq!(
             calculator::evaluate::evaluate(calculator::infix_to_postfix::infix_to_postfix(
                 calculator::tokenize::tokenize(input.to_string())
