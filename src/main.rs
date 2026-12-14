@@ -16,6 +16,8 @@ fn main() {
     // Print answer
     println!(
         "{:?}",
-        calculator::evaluate::evaluate(calculator::infix_to_postfix::infix_to_postfix(calculator::tokenize::tokenize(input)))
+        calculator::evaluate::evaluate(calculator::infix_to_postfix::infix_to_postfix(
+            calculator::tokenize::tokenize(input)
+        ))
     );
 }

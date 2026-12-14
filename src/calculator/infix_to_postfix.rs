@@ -1,4 +1,4 @@
-use crate::calculator::model::{FUNCTIONS, OPERATORS};
+use crate::calculator::model::{CONSTANTS, FUNCTIONS, OPERATORS};
 
 // Convert the infix tokens to postfix for evaluation
 // Uses the Shunting Yard Algorithm
@@ -69,6 +69,10 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
                 {
                     output.push(operators.pop().unwrap())
                 }
+            }
+            // If token is a constant, treat it as a number, replacing it with its value
+            t if let Some(c) = CONSTANTS.iter().find(|c| c.constant == t) => {
+                output.push(c.value.to_string());
             }
             // Eventually change this to probably fail silently or something
             _ => {

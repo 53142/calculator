@@ -4,7 +4,7 @@ pub struct Operator {
     pub precedence: u8,          // greater means that operation is performed first
 }
 
-pub const OPERATORS: [Operator; 5] = [
+pub const OPERATORS: [Operator; 6] = [
     Operator {
         operator: "+",
         right_associative: false,
@@ -27,6 +27,11 @@ pub const OPERATORS: [Operator; 5] = [
     },
     Operator {
         operator: "^",
+        right_associative: true,
+        precedence: 4,
+    },
+    Operator {
+        operator: "u-",
         right_associative: true,
         precedence: 4,
     },
@@ -85,10 +90,25 @@ pub const FUNCTIONS: [FUNCTION; 12] = [
         function: "mode",
         args: 0,
     },
-
     // General
     FUNCTION {
         function: "sqrt",
         args: 1,
+    },
+];
+
+pub struct Constant {
+    pub constant: &'static str,
+    pub value: &'static str,
+}
+
+pub const CONSTANTS: [Constant; 2] = [
+    Constant {
+        constant: "pi",
+        value: "3.1415926535897932384626433832795028841971",
+    },
+    Constant {
+        constant: "e",
+        value: "2.71828",
     },
 ];

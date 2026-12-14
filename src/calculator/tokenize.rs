@@ -15,13 +15,11 @@ pub fn tokenize(input: String) -> Vec<String> {
     let mut prev_token: Option<char> = None;
 
     for char in input {
+        println!("char: {char}");
         match char {
             // See if the char is a single operator
-            c if OPERATORS
-                .iter()
-                .filter(|o| o.operator.len() == 1)
-                .any(|o| o.operator == c.to_string()) =>
-            {
+            c if OPERATORS.iter().any(|o| o.operator == c.to_string()) => {
+                println!("Operator");
                 // Number & multichar operators done now so add it to the output
                 if !num.is_empty() {
                     output.push(num.iter().collect());
@@ -33,10 +31,24 @@ pub fn tokenize(input: String) -> Vec<String> {
                 num.clear();
                 operators.clear();
 
-                output.push(char.to_string());
+                // Check for unary minus
+                // If current token is '-' it is the start of the prev token is an operator
+                if c == '-'
+                    && (prev_token == None
+                        || OPERATORS
+                            .iter()
+                            .filter(|o| o.operator.len() == 1) // filter by operators with length of 1 to not get unary minuses
+                            .any(|o| o.operator == prev_token.unwrap().to_string())
+                        || prev_token.unwrap().to_string() == "(")
+                {
+                    output.push("u-".to_string());
+                } else {
+                    output.push(char.to_string());
+                }
             }
             // Number or part of number
             '0'..='9' | '.' => {
+                println!("Num");
                 // End of multichar operators
                 if !operators.is_empty() {
                     output.push(operators.iter().collect());
@@ -74,7 +86,7 @@ pub fn tokenize(input: String) -> Vec<String> {
             // Todo: prob deal with chars that shouldn't be here
             // I guess this could prob be done tho when the multichar operator is pushed to the output
             _ => {
-                // println!("prob operator: {char}");
+                println!("prob operator: {char}");
                 // Finish num
                 if !num.is_empty() {
                     output.push(num.iter().collect());

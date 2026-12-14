@@ -7,9 +7,17 @@ pub fn evaluate(input: Vec<String>) -> f64 {
     // println!("Input len: {}", input.len());
     for i in 0..input.len() {
         let token = input.get(i).unwrap();
-        // println!("Processing token: {token}");
+        println!("Processing token: {token}");
         if let Some(operator) = OPERATORS.iter().find(|o| o.operator == token) {
             // println!("Found operator: {}", operator.operator);
+
+            // Unary minus operators are special
+            if operator.operator == "u-" {
+                let a = operand_stack.pop().unwrap();
+                operand_stack.push(-a);
+                continue;
+            }
+
             // prob don't need expect here?
             let b = operand_stack.pop().unwrap();
             // why is there panic here?
@@ -68,8 +76,8 @@ pub fn evaluate(input: Vec<String>) -> f64 {
                     .expect("Unable to find argument after should've found it?")
                     .atan(),
                 // for temp testing too
-
-                "sqrt" => args.get(0)
+                "sqrt" => args
+                    .get(0)
                     .expect("Unable to find argument after should've found it?")
                     .sqrt(),
                 _ => {
