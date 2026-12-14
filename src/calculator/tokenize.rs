@@ -32,15 +32,16 @@ pub fn tokenize(input: String) -> Vec<String> {
                 operators.clear();
 
                 // Check for unary minus
-                // If current token is '-' it is the start of the prev token is an operator
+                // If current token is '-' and it is the start or the prev token is an operator or a left parenthesis
                 if c == '-'
                     && (prev_token == None
                         || OPERATORS
                             .iter()
-                            .filter(|o| o.operator.len() == 1) // filter by operators with length of 1 to not get unary minuses
+                            .filter(|o| o.operator.len() == 1) // filter by operators with length of 1 to not get the unary minus operator
                             .any(|o| o.operator == prev_token.unwrap().to_string())
                         || prev_token.unwrap().to_string() == "(")
                 {
+                    println!("Unary minus");
                     output.push("u-".to_string());
                 } else {
                     output.push(char.to_string());
@@ -75,30 +76,31 @@ pub fn tokenize(input: String) -> Vec<String> {
                 }
 
                 // If current char is '(' and previous char is num or ')', then there is an implied multiplication
-                if char == '(' && matches!(prev_token, Some('0'..='9')) || prev_token == Some(')') {
+                if char == '(' && (matches!(prev_token, Some('0'..='9')) || prev_token == Some(')'))
+                {
                     output.push("*".to_string());
                 }
 
                 output.push(char.to_string());
             }
-
+            // Ignore whitespace
+            c if c.is_whitespace() => {}
             // Add other chars to just be in array
-            // Todo: prob deal with chars that shouldn't be here
-            // I guess this could prob be done tho when the multichar operator is pushed to the output
             _ => {
-                println!("prob operator: {char}");
+                println!("Other char: {}", char);
                 // Finish num
                 if !num.is_empty() {
                     output.push(num.iter().collect());
                     num.clear();
                 }
 
-                // Since doing a multichar function, if previous char is num or ')', then there is an implied multiplication
+                // Since doing a multichar function, if previous char is a number or ')', then there is an implied multiplication
                 if matches!(prev_token, Some('0'..='9')) || prev_token == Some(')') {
                     output.push("*".to_string());
                 }
 
-                operators.push(char);
+                // Lowercase chars in order to correctly process capitalized functions like `SIN`
+                operators.push(char.to_ascii_lowercase());
             }
         }
 

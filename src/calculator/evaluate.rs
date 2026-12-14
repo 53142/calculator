@@ -9,9 +9,9 @@ pub fn evaluate(input: Vec<String>) -> f64 {
         let token = input.get(i).unwrap();
         println!("Processing token: {token}");
         if let Some(operator) = OPERATORS.iter().find(|o| o.operator == token) {
-            // println!("Found operator: {}", operator.operator);
+            println!("Found operator: {}", operator.operator);
 
-            // Unary minus operators are special
+            // Unary minus operators are special and need to be processed differently
             if operator.operator == "u-" {
                 let a = operand_stack.pop().unwrap();
                 operand_stack.push(-a);
@@ -20,7 +20,6 @@ pub fn evaluate(input: Vec<String>) -> f64 {
 
             // prob don't need expect here?
             let b = operand_stack.pop().unwrap();
-            // why is there panic here?
             let a = operand_stack.pop().unwrap();
             // println!("Found operator: {}; a: {}; b: {}", operator.operator, a, b);
             operand_stack.push(match operator.operator {
@@ -35,7 +34,7 @@ pub fn evaluate(input: Vec<String>) -> f64 {
                 }
             });
         } else if let Some(function) = FUNCTIONS.iter().find(|f| f.function == token) {
-            // println!("Found function: {}", function.function);
+            println!("Found function: {}", function.function);
 
             let mut args = Vec::new();
 
@@ -75,11 +74,19 @@ pub fn evaluate(input: Vec<String>) -> f64 {
                     .get(0)
                     .expect("Unable to find argument after should've found it?")
                     .atan(),
-                // for temp testing too
+                // general functions
                 "sqrt" => args
                     .get(0)
                     .expect("Unable to find argument after should've found it?")
                     .sqrt(),
+                "log" => args
+                    .get(0)
+                    .expect("Unable to find argument after should've found it?")
+                    .log10(),
+                "ln" => args
+                    .get(0)
+                    .expect("Unable to find argument after should've found it?")
+                    .ln(),
                 _ => {
                     panic!("Function {} not yet implemented!", function.function)
                 }

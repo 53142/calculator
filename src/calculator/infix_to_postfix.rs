@@ -9,10 +9,11 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
     let mut operators = Vec::new();
 
     for token in input {
-        // println!("token: {}", token);
+        println!("token: {}", token);
         match token {
             // If token is number, can directly push to output
             t if t.parse::<f32>().is_ok() => {
+                println!("Detected number");
                 output.push(t);
             }
             // Functions are pushed directly to operator stack
@@ -21,6 +22,7 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
             }
             // If token is operator
             t if let Some(o1) = OPERATORS.iter().find(|o| o.operator == t.as_str()) => {
+                println!("Detected operator");
                 while let Some(o2) = operators.last() {
                     if o2 == "(" {
                         break;
@@ -71,12 +73,13 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
                 }
             }
             // If token is a constant, treat it as a number, replacing it with its value
-            t if let Some(c) = CONSTANTS.iter().find(|c| c.constant == t) => {
+            t if let Some(c) = CONSTANTS.iter().find(|c| c.constant.to_ascii_lowercase() == t.to_ascii_lowercase()) => {
+                println!("Detected constant");
                 output.push(c.value.to_string());
             }
-            // Eventually change this to probably fail silently or something
+            // Maybe change this to probably fail silently or something
             _ => {
-                panic!("Invalid character!")
+                panic!("Invalid token!");
             }
         }
     }

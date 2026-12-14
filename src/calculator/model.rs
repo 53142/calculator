@@ -28,8 +28,9 @@ pub const OPERATORS: [Operator; 6] = [
     Operator {
         operator: "^",
         right_associative: true,
-        precedence: 4,
+        precedence: 5,
     },
+    // Unary minus should have lower precedence than '^' so something like `-1^2` isn't evaluated as `(-1)^2`
     Operator {
         operator: "u-",
         right_associative: true,
@@ -43,7 +44,7 @@ pub struct FUNCTION {
 }
 
 // Stores mathematical functions that the program is able to process
-pub const FUNCTIONS: [FUNCTION; 12] = [
+pub const FUNCTIONS: [FUNCTION; 14] = [
     // Trig functions
     FUNCTION {
         function: "sin",
@@ -95,6 +96,14 @@ pub const FUNCTIONS: [FUNCTION; 12] = [
         function: "sqrt",
         args: 1,
     },
+    FUNCTION {
+        function: "log",
+        args: 1,
+    },
+    FUNCTION {
+        function: "ln",
+        args: 1,
+    },
 ];
 
 pub struct Constant {
@@ -102,13 +111,22 @@ pub struct Constant {
     pub value: &'static str,
 }
 
-pub const CONSTANTS: [Constant; 2] = [
+pub const CONSTANTS: [Constant; 4] = [
     Constant {
         constant: "pi",
-        value: "3.1415926535897932384626433832795028841971",
+        value: "3.14159265358979323846",
     },
     Constant {
         constant: "e",
-        value: "2.71828",
+        value: "2.71828182845904523536",
+    },
+    Constant {
+        constant: "tau",
+        value: "6.28318530717958647692",
+    },
+    // Golden ratio
+    Constant {
+        constant: "phi",
+        value: "1.61803398874989484820",
     },
 ];
