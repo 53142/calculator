@@ -3,7 +3,7 @@ use crate::calculator::model::{CONSTANTS, FUNCTIONS, OPERATORS};
 // Convert the infix tokens to postfix for evaluation
 // Uses the Shunting Yard Algorithm
 // Implementation from https://en.wikipedia.org/wiki/Shunting_yard_algorithm
-pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
+pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, ()> {
     let mut output = Vec::new();
 
     let mut operators = Vec::new();
@@ -40,7 +40,7 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
                             .map(|o| o.precedence)
                             // Check if function (functions all have a precedence of 1)
                             .or_else(|| FUNCTIONS.iter().any(|f| f.function == o2).then_some(1))
-                            .unwrap();
+                            .ok_or(())?;
                         if o2_precedence < o1.precedence
                             || (o2_precedence == o1.precedence && o1.right_associative)
                         {
@@ -57,8 +57,7 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
             }
             t if t == "," => {
                 while operators.last().expect("Invalid function inputted") != "(" {
-                    // Should be fine to unwrap here bc the expect above?
-                    output.push(operators.pop().unwrap())
+                    output.push(operators.pop().ok_or(())?)
                 }
             }
             t if t == "(" => {
@@ -66,18 +65,21 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
             }
             t if t == ")" => {
                 while operators.last().expect("Invalid function inputed") != "(" {
-                    output.push(operators.pop().unwrap())
+                    output.push(operators.pop().ok_or(())?)
                 }
                 // Should be left parentheses at top of operator stack
                 // Can just discard it
-                operators.pop().unwrap();
+                operators.pop().ok_or(())?;
 
-                if operators.len() > 0
-                    && FUNCTIONS
-                        .iter()
-                        .any(|f| f.function == operators.last().unwrap().as_str())
-                {
-                    output.push(operators.pop().unwrap())
+                if operators.len() > 0 {
+                    if let Some(last_operator) = operators.last() {
+                        if FUNCTIONS
+                            .iter()
+                            .any(|f| f.function == last_operator.as_str())
+                        {
+                            output.push(operators.pop().ok_or(())?)
+                        }
+                    }
                 }
             }
             // If token is a constant, treat it as a number, replacing it with its value
@@ -88,20 +90,17 @@ pub fn infix_to_postfix(input: Vec<String>) -> Vec<String> {
                 // println!("Detected constant");
                 output.push(c.value.to_string());
             }
-            // Maybe change this to probably fail silently or something
-            _ => {
-                panic!("Invalid token!");
-            }
+            _ => {}
         }
     }
 
     while let Some(o) = operators.last() {
         if o == "(" {
-            panic!("Invalid function inputed!")
+            // Silently fail
+            // panic!("Invalid function inputed!")
         }
-
-        output.push(operators.pop().unwrap())
+        output.push(operators.pop().ok_or(())?)
     }
 
-    output
+    Ok(output)
 }

@@ -9,7 +9,7 @@ mod tests {
         let answer: f64 = 0.0;
         assert_eq!(
             calculator::evaluate::evaluate(calculator::infix_to_postfix::infix_to_postfix(
-                calculator::tokenize::tokenize(input.to_string())
+                calculator::tokenize::tokenize(input)
             )),
             answer
         )
@@ -21,7 +21,7 @@ mod tests {
         let answer: f64 = -1.0;
         assert_eq!(
             calculator::evaluate::evaluate(calculator::infix_to_postfix::infix_to_postfix(
-                calculator::tokenize::tokenize(input.to_string())
+                calculator::tokenize::tokenize(input)
             )),
             answer
         )
@@ -33,7 +33,7 @@ mod tests {
         let answer: f64 = -0.41078129050290885;
         assert_eq!(
             calculator::evaluate::evaluate(calculator::infix_to_postfix::infix_to_postfix(
-                calculator::tokenize::tokenize(input.to_string())
+                calculator::tokenize::tokenize(input)
             )),
             answer
         )
@@ -45,7 +45,7 @@ mod tests {
         let answer: f64 = 0.125;
         assert_eq!(
             calculator::evaluate::evaluate(calculator::infix_to_postfix::infix_to_postfix(
-                calculator::tokenize::tokenize(input.to_string())
+                calculator::tokenize::tokenize(input)
             )),
             answer
         )
@@ -57,7 +57,7 @@ mod tests {
         let answer: f64 = -9.0;
         assert_eq!(
             calculator::evaluate::evaluate(calculator::infix_to_postfix::infix_to_postfix(
-                calculator::tokenize::tokenize(input.to_string())
+                calculator::tokenize::tokenize(input)
             )),
             answer
         )

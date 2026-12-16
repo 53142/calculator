@@ -1,34 +1,109 @@
-use std::{
-    env,
-    io::{self, Write},
+use crossterm::{
+    cursor::{self, MoveLeft, MoveToColumn, MoveUp, RestorePosition, SavePosition}, event::{self, Event, KeyCode, KeyEventKind}, execute, style::Print, terminal::{Clear, ClearType, disable_raw_mode, enable_raw_mode},
 };
+
+use std::io::{self, Cursor, Stdout, stdout};
 
 mod calculator;
 mod test;
 
 // Main function to handle user input and interfacing with calculator
-fn main() {
-    let args: Vec<String> = env::args().collect();
+fn main() -> io::Result<()> {
+    // Set terminal to raw to instantly process user input and display the result
+    enable_raw_mode()?;
 
     let mut input = String::new();
-    // If there are args that are passed in (first one is the program path)
-    if args.len() > 1 {
-        input = <String as Clone>::clone(&args[1]);
-    } else {
-        print!("Enter an expression to evaluate: ");
-        // Immediately display print output
-        std::io::stdout().flush().expect("Could not flush stdout!");
+    let mut stdout = stdout();
 
-        io::stdin()
-            .read_line(&mut input)
-            .expect("Failed to read line!");
+    execute!(stdout, Print("> "))?;
+
+    loop {
+        // Read user inputs
+        // TODO: ADD SUPPORT FOR MOVING CURSOR LEFT AND RIGHT AND DEL
+        if let Event::Key(key_event) = event::read()? {
+            if key_event.kind == KeyEventKind::Press {
+                match key_event.code {
+                    KeyCode::Esc => {
+                        break;
+                    }
+                    KeyCode::Char(c) => {
+                        // Save user input
+                        input.insert(cursor::position()?.0 as usize - 2, c);
+
+                        print_output(&mut stdout, &input)?;
+                    }
+                    KeyCode::Backspace => {
+                        let cursor_pos = cursor::position()?.0;
+                        // Only backspace if not at the far left
+                        if cursor_pos > 2 {
+                            input.remove((cursor_pos as usize - 3).max(0).min(input.len()-1));
+
+                            // Need to move left 2 to offset for the print_output function already moving the cursor left for inserting
+                            execute!(stdout, MoveLeft(2))?;
+                            
+                            print_output(&mut stdout, &input)?;
+                        }
+                    }
+                    KeyCode::Delete => {
+                        let cursor_pos = cursor::position()?.0;
+                        // Only backspace if not at the far left
+                        if cursor_pos < input.len() as u16 + 2 {
+                            input.remove((cursor_pos as usize - 2).max(0).min(input.len()-1));
+
+                            // Need to move left 1 to offset for the print_output function already moving the cursor left for inserting
+                            execute!(stdout, MoveLeft(1))?;
+                            
+                            print_output(&mut stdout, &input)?;
+                        }
+                    }
+                    KeyCode::Left => {
+                        let current_pos = cursor::position()?.0;
+                        // Limit cursor movement to ensure it doesn't move too far left
+                        execute!(stdout, MoveToColumn((current_pos - 1).max(2)))?
+                    }
+                    KeyCode::Right => {
+                        let current_pos = cursor::position()?.0;
+                        // Limit cursor movement to ensure it doesn't move too far right
+                        execute!(stdout, MoveToColumn((current_pos + 1).min(input.len() as u16 + 2)))?
+                    }
+                    _ => {}
+                }
+            }
+        }
     }
+    Ok(())
+}
 
-    // Print final answer
-    println!(
-        "{}",
-        calculator::evaluate::evaluate(calculator::infix_to_postfix::infix_to_postfix(
-            calculator::tokenize::tokenize(input)
-        ))
-    );
+fn print_output(stdout: &mut Stdout, input: &str) -> io::Result<()> {
+    // first save initial cursor position
+    let cursor_pos = cursor::position()?.0;
+
+    // sketchy error conversion stuff
+    let output: String = calculator::evaluate::evaluate(
+        calculator::infix_to_postfix::infix_to_postfix(
+            calculator::tokenize::tokenize(&input).map_err(|_| {
+                std::io::Error::new(std::io::ErrorKind::Other, "")
+            })?,
+        )
+        .map_err(|_| std::io::Error::new(std::io::ErrorKind::Other, ""))?,
+    )
+    .map(|r| r.to_string())
+    .unwrap_or("".to_string());
+
+    // Print output
+    execute!(
+        // reprint first line
+        stdout,
+        Print("\r"), // reset cursor to start
+        Clear(ClearType::CurrentLine),
+        Print(format!("> {}", input)),
+        // Print second line
+        Print("\r\n"), // set cursor to start of next line
+        Clear(ClearType::CurrentLine),
+        Print(output),
+        // Move cursor back to initial position
+        MoveUp(1),
+        MoveToColumn((cursor_pos+1) as u16)
+    )?;
+    Ok(())
 }
