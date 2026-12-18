@@ -8,21 +8,26 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, ()> {
 
     let mut operators = Vec::new();
 
+    let mut function_operands = None;
+
     for token in input {
-        // println!("token: {}", token);
+        println!("token: {}", token);
         match token {
             // If token is number, can directly push to output
             t if t.parse::<f32>().is_ok() => {
-                // println!("Detected number");
+                println!("Detected number");
                 output.push(t);
+                println!("Output: {:?}", output);
             }
             // Functions are pushed directly to operator stack
             t if FUNCTIONS.iter().any(|f| f.function == t.as_str()) => {
                 operators.push(t);
+                println!("Detected function");
+                println!("Operators: {:?}", operators);
             }
             // If token is operator
             t if let Some(o1) = OPERATORS.iter().find(|o| o.operator == t.as_str()) => {
-                // println!("Detected operator!");
+                println!("Detected operator");
 
                 // Unary minus operators apply to future operand so don't need to pop existing ones
                 // Fixes issues like -3^2 equaling 9 instead of -9
@@ -54,23 +59,49 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, ()> {
                 }
 
                 operators.push(o1.operator.to_string());
+                println!("Operators: {:?}", operators);
+                println!("Output: {:?}", output);
             }
             t if t == "," => {
+                println!("Detected comma");
                 while operators.last().expect("Invalid function inputted") != "(" {
                     output.push(operators.pop().ok_or(())?)
                 }
+
+                // Another argument specified
+                if let Some(c) = function_operands {
+                    function_operands = Some(c + 1);
+                }
+                println!("Operators: {:?}", operators);
+                println!("Output: {:?}", output);
+                println!("Function operand: {:?}", function_operands);
             }
             t if t == "(" => {
+                println!("Detected '('");
                 operators.push("(".to_string());
+                // Start count at 1 bc min of 1 parameter
+                function_operands = Some(1);
+                println!("Operators: {:?}", operators);
             }
             t if t == ")" => {
+                println!("Detected ')'");
                 while operators.last().expect("Invalid function inputed") != "(" {
-                    output.push(operators.pop().ok_or(())?)
+                    let op = operators.pop().ok_or(())?;
+                    println!("Adding operator to output: {op}");
+                    output.push(op)
                 }
+                println!("New Operators: {:?}", operators);
+                println!("New Output: {:?}", output);
                 // Should be left parentheses at top of operator stack
                 // Can just discard it
                 operators.pop().ok_or(())?;
 
+                // Display the number of args as the first parameter in order to deal with functions that could accept arbitary number of args
+                if let Some(f) = function_operands {
+                    output.push(f.to_string());
+                }
+
+                // Add last operator to output to apply it
                 if operators.len() > 0 {
                     if let Some(last_operator) = operators.last() {
                         if FUNCTIONS
@@ -81,14 +112,17 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, ()> {
                         }
                     }
                 }
+                println!("Operators: {:?}", operators);
+                println!("Output: {:?}", output);
             }
             // If token is a constant, treat it as a number, replacing it with its value
             t if let Some(c) = CONSTANTS
                 .iter()
                 .find(|c| c.constant.to_ascii_lowercase() == t.to_ascii_lowercase()) =>
             {
-                // println!("Detected constant");
+                println!("Detected constant");
                 output.push(c.value.to_string());
+                println!("Output: {:?}", output);
             }
             _ => {}
         }

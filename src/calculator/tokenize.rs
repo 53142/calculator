@@ -60,8 +60,9 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
 
                 num.push(char);
             }
-            // Send parentheses directly to output
-            '(' | ')' => {
+            // Send parentheses and commas directly to output
+            '(' | ')' | ',' => {
+                // println!("Parnetheses");
                 // Finish num
                 if !num.is_empty() {
                     output.push(num.iter().collect());
@@ -78,6 +79,7 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
                 // If current char is '(' and previous char is num or ')', then there is an implied multiplication
                 if char == '(' && (matches!(prev_token, Some('0'..='9')) || prev_token == Some(')'))
                 {
+                    println!("Implied multiplication");
                     output.push("*".to_string());
                 }
 
@@ -87,7 +89,7 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
             c if c.is_whitespace() => {}
             // Add other chars to just be in array
             _ => {
-                // println!("Other char: {}", char);
+                println!("Other char: {}", char);
                 // Finish num
                 if !num.is_empty() {
                     output.push(num.iter().collect());
@@ -96,6 +98,7 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
 
                 // Since doing a multichar function, if previous char is a number or ')', then there is an implied multiplication
                 if matches!(prev_token, Some('0'..='9')) || prev_token == Some(')') {
+                    println!("Implied multiplcation");
                     output.push("*".to_string());
                 }
 

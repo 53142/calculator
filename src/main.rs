@@ -1,14 +1,42 @@
 use crossterm::{
-    cursor::{self, MoveLeft, MoveToColumn, MoveUp, RestorePosition, SavePosition}, event::{self, Event, KeyCode, KeyEventKind}, execute, style::Print, terminal::{Clear, ClearType, disable_raw_mode, enable_raw_mode},
+    cursor::{self, MoveLeft, MoveToColumn, MoveUp},
+    event::{self, Event, KeyCode, KeyEventKind},
+    execute,
+    style::Print,
+    terminal::{Clear, ClearType, disable_raw_mode, enable_raw_mode},
 };
 
-use std::io::{self, Cursor, Stdout, stdout};
+use std::{
+    env,
+    io::{self, Cursor, Stdout, stdout},
+};
 
 mod calculator;
 mod test;
 
 // Main function to handle user input and interfacing with calculator
 fn main() -> io::Result<()> {
+    // First check if the user manually inputed a query
+    // If they did so, the answer is just returned wtihout doing the live update thing
+    let mut cmd_args: Vec<String> = env::args().collect();
+    // First arg is file path
+    cmd_args.remove(0);
+    if cmd_args.len() > 0 {
+        let input = cmd_args.join("");
+        let output: String = calculator::evaluate::evaluate(
+            calculator::infix_to_postfix::infix_to_postfix(
+                calculator::tokenize::tokenize(&input)
+                    .map_err(|_| std::io::Error::new(std::io::ErrorKind::Other, ""))?,
+            )
+            .map_err(|_| std::io::Error::new(std::io::ErrorKind::Other, ""))?,
+        )
+        .map(|r| r.to_string())
+        .unwrap_or("".to_string());
+        println!("{output}");
+
+        return Ok(());
+    }
+
     // Set terminal to raw to instantly process user input and display the result
     enable_raw_mode()?;
 
@@ -36,11 +64,11 @@ fn main() -> io::Result<()> {
                         let cursor_pos = cursor::position()?.0;
                         // Only backspace if not at the far left
                         if cursor_pos > 2 {
-                            input.remove((cursor_pos as usize - 3).max(0).min(input.len()-1));
+                            input.remove((cursor_pos as usize - 3).max(0).min(input.len() - 1));
 
                             // Need to move left 2 to offset for the print_output function already moving the cursor left for inserting
                             execute!(stdout, MoveLeft(2))?;
-                            
+
                             print_output(&mut stdout, &input)?;
                         }
                     }
@@ -48,11 +76,11 @@ fn main() -> io::Result<()> {
                         let cursor_pos = cursor::position()?.0;
                         // Only backspace if not at the far left
                         if cursor_pos < input.len() as u16 + 2 {
-                            input.remove((cursor_pos as usize - 2).max(0).min(input.len()-1));
+                            input.remove((cursor_pos as usize - 2).max(0).min(input.len() - 1));
 
                             // Need to move left 1 to offset for the print_output function already moving the cursor left for inserting
                             execute!(stdout, MoveLeft(1))?;
-                            
+
                             print_output(&mut stdout, &input)?;
                         }
                     }
@@ -64,7 +92,10 @@ fn main() -> io::Result<()> {
                     KeyCode::Right => {
                         let current_pos = cursor::position()?.0;
                         // Limit cursor movement to ensure it doesn't move too far right
-                        execute!(stdout, MoveToColumn((current_pos + 1).min(input.len() as u16 + 2)))?
+                        execute!(
+                            stdout,
+                            MoveToColumn((current_pos + 1).min(input.len() as u16 + 2))
+                        )?
                     }
                     _ => {}
                 }
@@ -81,9 +112,8 @@ fn print_output(stdout: &mut Stdout, input: &str) -> io::Result<()> {
     // sketchy error conversion stuff
     let output: String = calculator::evaluate::evaluate(
         calculator::infix_to_postfix::infix_to_postfix(
-            calculator::tokenize::tokenize(&input).map_err(|_| {
-                std::io::Error::new(std::io::ErrorKind::Other, "")
-            })?,
+            calculator::tokenize::tokenize(&input)
+                .map_err(|_| std::io::Error::new(std::io::ErrorKind::Other, ""))?,
         )
         .map_err(|_| std::io::Error::new(std::io::ErrorKind::Other, ""))?,
     )
@@ -103,7 +133,7 @@ fn print_output(stdout: &mut Stdout, input: &str) -> io::Result<()> {
         Print(output),
         // Move cursor back to initial position
         MoveUp(1),
-        MoveToColumn((cursor_pos+1) as u16)
+        MoveToColumn((cursor_pos + 1) as u16)
     )?;
     Ok(())
 }

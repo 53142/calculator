@@ -44,7 +44,7 @@ pub struct FUNCTION {
 }
 
 // Stores mathematical functions that the program is able to process
-pub const FUNCTIONS: [FUNCTION; 14] = [
+pub const FUNCTIONS: [FUNCTION; 22] = [
     // Trig functions
     FUNCTION {
         function: "sin",
@@ -79,8 +79,44 @@ pub const FUNCTIONS: [FUNCTION; 14] = [
         function: "min",
         args: 0,
     },
+    // Arithmetic mean & abbreviations
     FUNCTION {
         function: "mean",
+        args: 0,
+    },
+    FUNCTION {
+        function: "avg",
+        args: 0,
+    },
+    FUNCTION {
+        function: "am",
+        args: 0,
+    },
+    // Geometric mean
+    FUNCTION {
+        function: "geomean",
+        args: 0,
+    },
+    FUNCTION {
+        function: "gm",
+        args: 0,
+    },
+    // Harmonic mean
+    FUNCTION {
+        function: "harmean",
+        args: 0,
+    },
+    FUNCTION {
+        function: "hm",
+        args: 0,
+    },
+    // Root mean square/quadratic mean
+    FUNCTION {
+        function: "rms",
+        args: 0,
+    },
+    FUNCTION {
+        function: "qm",
         args: 0,
     },
     FUNCTION {

@@ -28,6 +28,6 @@ Another example of the calculator output, showcasing the ability to use nested e
 
 ## Future Features
 The calculator still isn't perfect. There are some features I want to eventually add in the future.
-- **Live evaluation** - make it so you don't have to push enter to see the result. This should be possible by using raw terminal mode but might require a decent amount of effort to implement.
+- **Live evaluation** - add ctrl+c support and ctrl+arrow support
 - **Units** - support for being able to enter units like rad or deg for trig functions and maybe even eventually things like meters, kilograms, and seconds.
 - **Functions** - finish implementing support for functions that could have an unlimitied number of arguments like min, max, median, mode, etc.
