@@ -18,6 +18,7 @@ The evaluation is the final stage of the program. In this stage, the postfix inp
 
 ## Running
 The program can be run by navigating the releases located in github and running the latest executable. It can be run from the command line like `.\program.exe 2+2`. The query can be passed into the calculator as an argument like shown previously or by manually entering an expression after running the program.
+Note: Powershell does not properly send the program input so use Command Prompt for best results!
 
 ## Pictures
 Example calculator output. There is a small floating point precision error just due to how floating point numbers are stored.
@@ -30,4 +31,5 @@ Another example of the calculator output, showcasing the ability to use nested e
 The calculator still isn't perfect. There are some features I want to eventually add in the future.
 - **Live evaluation** - add ctrl+c support and ctrl+arrow support
 - **Units** - support for being able to enter units like rad or deg for trig functions and maybe even eventually things like meters, kilograms, and seconds.
-- **Functions** - finish implementing support for functions that could have an unlimitied number of arguments like min, max, median, mode, etc.
+- **Factorial** - add support for factorial operations (and maybe double factorial lol)
+- **Function** - properly evaluate functions with a number in them like `log2` or `exp2`

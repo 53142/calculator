@@ -64,58 +64,51 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
             }
 
             operand_stack.push(match function.function {
-                "sin" => args
-                    .get(0)
-                    // .expect("Unable to find argument after should've found it?")
-                    .ok_or(())?
-                    .sin(),
-                "cos" => args
-                    .get(0)
-                    // .expect("Unable to find argument after should've found it?")
-                    .ok_or(())?
-                    .cos(),
-                "tan" => args
-                    .get(0)
-                    // .expect("Unable to find argument after should've found it?")
-                    .ok_or(())?
-                    .tan(),
-                "asin" => args
-                    .get(0)
-                    // .expect("Unable to find argument after should've found it?")
-                    .ok_or(())?
-                    .asin(),
-                "acos" => args
-                    .get(0)
-                    // .expect("Unable to find argument after should've found it?")
-                    .ok_or(())?
-                    .acos(),
-                "atan" => args
-                    .get(0)
-                    // .expect("Unable to find argument after should've found it?")
-                    .ok_or(())?
-                    .atan(),
-                // general functions
-                "sqrt" => args
-                    .get(0)
-                    // .expect("Unable to find argument after should've found it?")
-                    .ok_or(())?
-                    .sqrt(),
-                "log" => args
-                    .get(0)
-                    // .expect("Unable to find argument after should've found it?")
-                    .ok_or(())?
-                    .log10(),
-                "ln" => args
-                    .get(0)
-                    // .expect("Unable to find argument after should've found it?")
-                    .ok_or(())?
-                    .ln(),
-                "max" => *args.iter().max_by(|a, b| a.total_cmp(b)).ok_or(())?,
-                "min" => *args.iter().min_by(|a, b| a.total_cmp(b)).ok_or(())?,
+                // Trig functions
+                "sin" => args.get(0).ok_or(())?.sin(),
+                "cos" => args.get(0).ok_or(())?.cos(),
+                "tan" => args.get(0).ok_or(())?.tan(),
+                "sec" => 1.0 / args.get(0).ok_or(())?.cos(),
+                "csc" => 1.0 / args.get(0).ok_or(())?.sin(),
+                "cot" => 1.0 / args.get(0).ok_or(())?.tan(),
+                // Inverse trig functions
+                "asin" => args.get(0).ok_or(())?.asin(),
+                "acos" => args.get(0).ok_or(())?.acos(),
+                "atan" => args.get(0).ok_or(())?.atan(),
+                "atan2" => args.get(0).ok_or(())?.atan2(*args.get(1).ok_or(())?),
+                "asec" => 1.0 / args.get(0).ok_or(())?.acos(),
+                "acsc" => 1.0 / args.get(0).ok_or(())?.asin(),
+                "acot" => 1.0 / args.get(0).ok_or(())?.atan(),
+                // Hyperbolic trig functions
+                "sinh" => args.get(0).ok_or(())?.sinh(),
+                "cosh" => args.get(0).ok_or(())?.cosh(),
+                "tanh" => args.get(0).ok_or(())?.tanh(),
+                "sech" => 1.0 / args.get(0).ok_or(())?.cosh(),
+                "csch" => 1.0 / args.get(0).ok_or(())?.sinh(),
+                "coth" => 1.0 / args.get(0).ok_or(())?.tanh(),
+                // Inverse hyperbolic functions
+                "asinh" => args.get(0).ok_or(())?.asinh(),
+                "acosh" => args.get(0).ok_or(())?.acosh(),
+                "atanh" => args.get(0).ok_or(())?.atanh(),
+                "asech" => 1.0 / args.get(0).ok_or(())?.acosh(),
+                "acsch" => 1.0 / args.get(0).ok_or(())?.asinh(),
+                "acoth" => 1.0 / args.get(0).ok_or(())?.atanh(),
+
                 // Arithmetic mean
                 "mean" | "avg" | "am" => args.iter().sum::<f64>() / args.len() as f64,
                 // Geometric mean
                 "geomean" | "gm" => args.iter().product::<f64>().powf(1.0 / args.len() as f64),
+                // Harmonic mean
+                "harmean" | "hm" => {
+                    let mut sum = 0.0;
+                    for a in &args {
+                        sum += 1.0 / a
+                    }
+                    args.len() as f64 / sum
+                }
+                "rms" | "qm" => {
+                    (args.iter().map(|a| a.powf(2.0)).sum::<f64>() / args.len() as f64).sqrt()
+                }
                 "median" => {
                     let mut sorted = args;
                     sorted.sort_by(|a, b| a.total_cmp(b));
@@ -126,7 +119,7 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
                     } else {
                         sorted[sorted.len() / 2]
                     }
-                },
+                }
                 "mode" => {
                     // Sort numbers so can easily count the ones next to each other that are the same to determine mode
                     let mut sorted = args;
@@ -146,7 +139,8 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
                         // Value different, so reset
                         if prev_val != a {
                             current_occurrences = 1;
-                        } else { // Same value
+                        } else {
+                            // Same value
                             current_occurrences += 1;
                         }
 
@@ -161,6 +155,21 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
                     }
                     mode
                 }
+
+                // General functions
+                "sqrt" => args.get(0).ok_or(())?.sqrt(),
+                "log" | "log10" => args.get(0).ok_or(())?.log10(),
+                "log2" => args.get(0).ok_or(())?.log2(),
+                "ln" => args.get(0).ok_or(())?.ln(),
+                "max" => *args.iter().max_by(|a, b| a.total_cmp(b)).ok_or(())?,
+                "min" => *args.iter().min_by(|a, b| a.total_cmp(b)).ok_or(())?,
+                "abs" => args.get(0).ok_or(())?.abs(),
+                "mod" => args.get(0).ok_or(())? % args.get(1).ok_or(())?,
+                "floor" => args.get(0).ok_or(())?.floor(),
+                "ceil" => args.get(0).ok_or(())?.ceil(),
+                "sign" | "sgn" => args.get(0).ok_or(())?.signum(),
+                "exp" => args.get(0).ok_or(())?.exp(),
+                "exp2" => args.get(0).ok_or(())?.exp2(),
                 _ => {
                     panic!("Function {} not yet implemented!", function.function)
                 }

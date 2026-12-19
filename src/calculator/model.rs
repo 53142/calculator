@@ -44,7 +44,7 @@ pub struct FUNCTION {
 }
 
 // Stores mathematical functions that the program is able to process
-pub const FUNCTIONS: [FUNCTION; 22] = [
+pub const FUNCTIONS: [FUNCTION; 51] = [
     // Trig functions
     FUNCTION {
         function: "sin",
@@ -59,6 +59,19 @@ pub const FUNCTIONS: [FUNCTION; 22] = [
         args: 1,
     },
     FUNCTION {
+        function: "sec",
+        args: 1,
+    },
+    FUNCTION {
+        function: "csc",
+        args: 1,
+    },
+    FUNCTION {
+        function: "cot",
+        args: 1,
+    },
+    // Inverse trig functions
+    FUNCTION {
         function: "asin",
         args: 1,
     },
@@ -68,6 +81,72 @@ pub const FUNCTIONS: [FUNCTION; 22] = [
     },
     FUNCTION {
         function: "atan",
+        args: 1,
+    },
+    FUNCTION {
+        function: "atan2",
+        args: 2,
+    },
+    FUNCTION {
+        function: "asec",
+        args: 1,
+    },
+    FUNCTION {
+        function: "acsc",
+        args: 1,
+    },
+    FUNCTION {
+        function: "acot",
+        args: 1,
+    },
+    // Hyperbolic trig functions
+    FUNCTION {
+        function: "sinh",
+        args: 1,
+    },
+    FUNCTION {
+        function: "cosh",
+        args: 1,
+    },
+    FUNCTION {
+        function: "tanh",
+        args: 1,
+    },
+    FUNCTION {
+        function: "sech",
+        args: 1,
+    },
+    FUNCTION {
+        function: "csch",
+        args: 1,
+    },
+    FUNCTION {
+        function: "coth",
+        args: 1,
+    },
+    // Inverse hyperbolic trig functions
+    FUNCTION {
+        function: "asinh",
+        args: 1,
+    },
+    FUNCTION {
+        function: "acosh",
+        args: 1,
+    },
+    FUNCTION {
+        function: "atanh",
+        args: 1,
+    },
+    FUNCTION {
+        function: "asech",
+        args: 1,
+    },
+    FUNCTION {
+        function: "acsch",
+        args: 1,
+    },
+    FUNCTION {
+        function: "acoth",
         args: 1,
     },
     // Statistical functions
@@ -137,7 +216,47 @@ pub const FUNCTIONS: [FUNCTION; 22] = [
         args: 1,
     },
     FUNCTION {
+        function: "log10",
+        args: 1,
+    },
+    FUNCTION {
+        function: "log2",
+        args: 1,
+    },
+    FUNCTION {
         function: "ln",
+        args: 1,
+    },
+    FUNCTION {
+        function: "abs",
+        args: 1,
+    },
+    FUNCTION {
+        function: "mod",
+        args: 2,
+    },
+    FUNCTION {
+        function: "floor",
+        args: 1,
+    },
+    FUNCTION {
+        function: "ceil",
+        args: 1,
+    },
+    FUNCTION {
+        function: "sign",
+        args: 1,
+    },
+    FUNCTION {
+        function: "sgn",
+        args: 1,
+    },
+    FUNCTION {
+        function: "exp",
+        args: 1,
+    },
+    FUNCTION {
+        function: "exp2",
         args: 1,
     },
 ];
