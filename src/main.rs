@@ -1,9 +1,5 @@
 use crossterm::{
-    cursor::{self, MoveLeft, MoveToColumn, MoveUp},
-    event::{self, Event, KeyCode, KeyEventKind},
-    execute,
-    style::Print,
-    terminal::{Clear, ClearType, disable_raw_mode, enable_raw_mode},
+    cursor::{self, MoveLeft, MoveToColumn, MoveUp}, event::{self, Event, KeyCode, KeyEventKind, KeyModifiers, ModifierKeyCode}, execute, style::Print, terminal::{Clear, ClearType, disable_raw_mode, enable_raw_mode},
 };
 
 use std::{
@@ -50,6 +46,10 @@ fn main() -> io::Result<()> {
         // TODO: ADD SUPPORT FOR MOVING CURSOR LEFT AND RIGHT AND DEL
         if let Event::Key(key_event) = event::read()? {
             if key_event.kind == KeyEventKind::Press {
+                // Detect ctrl+c to exit
+                if key_event.code == KeyCode::Char('c') && key_event.modifiers == KeyModifiers::CONTROL {
+                    break;
+                }
                 match key_event.code {
                     KeyCode::Esc => {
                         break;
@@ -86,11 +86,49 @@ fn main() -> io::Result<()> {
                     }
                     KeyCode::Left => {
                         let current_pos = cursor::position()?.0;
+
+                        // Ctrl left arrow support
+                        if key_event.modifiers == KeyModifiers::CONTROL {
+                            // Keep moving back until reach a space or the end
+                            let mut pos = current_pos as usize;
+                            let mut prev_in_loop = false;
+                            while pos > 2 {
+                                // If first occurrence (!prev_in_loop), is currently at space char, so need to keep going until find another space char,
+                                // so don't break if !prev_in_loop
+                                if input.chars().nth(pos - 3).expect("Couldn't find char in input?") == ' ' && prev_in_loop {
+                                    break;
+                                }
+                                pos -= 1;
+                                prev_in_loop = true;
+                            }
+                            execute!(stdout, MoveToColumn(pos as u16))?;
+                            continue;
+                        }
+
                         // Limit cursor movement to ensure it doesn't move too far left
                         execute!(stdout, MoveToColumn((current_pos - 1).max(2)))?
                     }
                     KeyCode::Right => {
                         let current_pos = cursor::position()?.0;
+
+                        // Ctrl right arrow support
+                        if key_event.modifiers == KeyModifiers::CONTROL {
+                            // Keep moving back until reach a space or the end
+                            let mut pos = current_pos as usize;
+                            let mut prev_in_loop = false;
+                            while pos < 2 + input.len() {
+                                // If first occurrence (!prev_in_loop), is currently at space char, so need to keep going until find another space char,
+                                // so don't break if !prev_in_loop
+                                if input.chars().nth(pos - 2).expect("Couldn't find char in input?") == ' ' && prev_in_loop {
+                                    break;
+                                }
+                                pos += 1;
+                                prev_in_loop = true;
+                            }
+                            execute!(stdout, MoveToColumn((pos as u16).min(input.len() as u16 + 2)))?;
+                            continue;
+                        }
+
                         // Limit cursor movement to ensure it doesn't move too far right
                         execute!(
                             stdout,

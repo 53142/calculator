@@ -29,7 +29,7 @@ Another example of the calculator output, showcasing the ability to use nested e
 
 ## Future Features
 The calculator still isn't perfect. There are some features I want to eventually add in the future.
-- **Live evaluation** - add ctrl+c support and ctrl+arrow support
+- **Live evaluation** - refine ctrl+arrow slightly to only delete sequences of alphanumeric chars, nums, and whitespace prob & add ctrl+delete and ctrl+backspace support
 - **Units** - support for being able to enter units like rad or deg for trig functions and maybe even eventually things like meters, kilograms, and seconds.
 - **Factorial** - add support for factorial operations (and maybe double factorial lol)
 - **Function** - properly evaluate functions with a number in them like `log2` or `exp2`
