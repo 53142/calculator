@@ -147,16 +147,17 @@ fn print_output(stdout: &mut Stdout, input: &str) -> io::Result<()> {
     // first save initial cursor position
     let cursor_pos = cursor::position()?.0;
 
-    // sketchy error conversion stuff
-    let output: String = calculator::evaluate::evaluate(
-        calculator::infix_to_postfix::infix_to_postfix(
-            calculator::tokenize::tokenize(&input)
-                .map_err(|_| std::io::Error::new(std::io::ErrorKind::Other, ""))?,
-        )
-        .map_err(|_| std::io::Error::new(std::io::ErrorKind::Other, ""))?,
-    )
-    .map(|r| r.to_string())
-    .unwrap_or("".to_string());
+    let output: String = calculator::tokenize::tokenize(input)
+        .ok()
+        .and_then(|tokens| {
+            calculator::infix_to_postfix::infix_to_postfix(tokens).ok()
+        })
+        .and_then(|postfix| {
+            calculator::evaluate::evaluate(postfix).ok()
+        })
+        .map(|r| r.to_string())
+        // Return empty string if error
+        .unwrap_or_default();
 
     // Print output
     execute!(

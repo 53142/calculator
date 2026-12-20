@@ -4,7 +4,7 @@ pub struct Operator {
     pub precedence: u8,          // greater means that operation is performed first
 }
 
-pub const OPERATORS: [Operator; 6] = [
+pub const OPERATORS: [Operator; 7] = [
     Operator {
         operator: "+",
         right_associative: false,
@@ -36,6 +36,12 @@ pub const OPERATORS: [Operator; 6] = [
         right_associative: true,
         precedence: 4,
     },
+
+    Operator {
+        operator: "!",
+        right_associative: false,
+        precedence: 6,
+    }
 ];
 
 pub struct FUNCTION {

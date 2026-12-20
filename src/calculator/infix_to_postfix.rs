@@ -52,7 +52,7 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, ()> {
                             break;
                         }
 
-                        let a = operators.pop().expect("Invalid operator");
+                        let a = operators.pop().ok_or(())?;
                         // println!("Adding operator: {:?} to output: {:?}", a, output);
                         output.push(a);
                     }
@@ -64,7 +64,7 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, ()> {
             }
             t if t == "," => {
                 println!("Detected comma");
-                while operators.last().expect("Invalid function inputted") != "(" {
+                while operators.last().ok_or(())? != "(" {
                     output.push(operators.pop().ok_or(())?)
                 }
 
@@ -85,7 +85,7 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, ()> {
             }
             t if t == ")" => {
                 println!("Detected ')'");
-                while operators.last().expect("Invalid function inputed") != "(" {
+                while operators.last().ok_or(())? != "(" {
                     let op = operators.pop().ok_or(())?;
                     println!("Adding operator to output: {op}");
                     output.push(op)

@@ -16,6 +16,14 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
                 operand_stack.push(-a);
                 continue;
             }
+            // Factorials also need to be processed differently
+            if operator.operator == "!" {
+                // For now only ints
+                let a = operand_stack.pop().ok_or(())? as usize;
+                // temp to determine if working
+                operand_stack.push((1..=a).try_fold(1, usize::checked_mul).ok_or(())? as f64);
+                continue;
+            }
 
             // prob don't need expect here?
             let b = operand_stack.pop().ok_or(())?;

@@ -1,4 +1,6 @@
-use crate::calculator::model::OPERATORS;
+use std::ops::Add;
+
+use crate::calculator::model::{FUNCTIONS, OPERATORS};
 // Stores tokenization code for the calculator
 
 // Convert input string to tokens that can be parsed by the program
@@ -50,8 +52,17 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
             // Number or part of number
             '0'..='9' | '.' => {
                 // println!("Num");
-                // End of multichar operators
+
                 if !operators.is_empty() {
+                    // First verify it's not part of a multichar operation
+                    let full_input = operators.clone().into_iter().collect::<String>().add(&char.to_string());     
+                    // Existing function contains it so user is prob typing function
+                    if FUNCTIONS.iter().any(|f| f.function.starts_with(&full_input)) {
+                        operators.push(char);
+                        continue;
+                    }               
+
+                    // End of multichar operators
                     output.push(operators.iter().collect());
 
                     // Reset operators
