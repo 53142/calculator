@@ -1,6 +1,6 @@
 use std::ops::Add;
 
-use crate::calculator::model::{FUNCTIONS, OPERATORS};
+use crate::calculator::model::{FUNCTIONS, OPERATORS, UNITS};
 // Stores tokenization code for the calculator
 
 // Convert input string to tokens that can be parsed by the program
@@ -15,6 +15,9 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
     let mut operators: Vec<char> = Vec::new();
 
     let mut prev_token: Option<char> = None;
+
+    let mut prev_num = false;
+    let mut units_cache: Vec<char> = Vec::new();
 
     for char in input {
         // println!("char: {char}");
@@ -48,6 +51,7 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
                 } else {
                     output.push(char.to_string());
                 }
+                units_cache.clear();
             }
             // Number or part of number
             '0'..='9' | '.' => {
@@ -70,6 +74,8 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
                 }
 
                 num.push(char);
+                prev_num = true;
+                units_cache.clear();
             }
             // Send parentheses and commas directly to output
             '(' | ')' | ',' => {
@@ -95,29 +101,52 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
                 }
 
                 output.push(char.to_string());
+                units_cache.clear();
             }
             // Ignore whitespace
             c if c.is_whitespace() => {}
             // Add other chars to just be in array
             _ => {
                 println!("Other char: {}", char);
-                // Finish num
-                if !num.is_empty() {
-                    output.push(num.iter().collect());
-                    num.clear();
-                }
 
-                // Since doing a multichar function, if previous char is a number or ')', then there is an implied multiplication
-                if matches!(prev_token, Some('0'..='9')) || prev_token == Some(')') {
-                    println!("Implied multiplcation");
-                    output.push("*".to_string());
-                }
+                // If char is part of a unit, then it needs to be cached
+                // and if the char finishes the unit, combined with the num
+                
+                // Number just typed before this char or char sequence
+                if prev_num {
+                    println!("Prev num");
+                    units_cache.push(char);
+                    println!("Units cache: {:?}", units_cache);
+                    // Check if char or char sequence is part of num
+                    if UNITS.iter().any(|u| u.unit.starts_with(&units_cache.iter().collect::<String>())) {
+                        // If units cache entirely matches the unit, then the user typed a unit so add it to the nums
+                        if UNITS.iter().any(|u| u.unit == &units_cache.iter().collect::<String>()) {
+                            num.append(&mut units_cache);
+                        }
+                    } else {
+                        // Finish num
+                        if !num.is_empty() {
+                            output.push(num.iter().collect());
+                            num.clear();
+                        }
 
-                // Lowercase chars in order to correctly process capitalized functions like `SIN`
-                operators.push(char.to_ascii_lowercase());
+                        // Re-evaluate items in unit cache bc they weren't actually a unit
+                        for char in &units_cache {
+                            // Since doing a multichar function, if previous char is a number or ')', then there is an implied multiplication
+                            if matches!(prev_token, Some('0'..='9')) || prev_token == Some(')') {
+                                println!("Implied multiplcation");
+                                output.push("*".to_string());
+                            }
+
+                            // Lowercase chars in order to correctly process capitalized functions like `SIN`
+                            operators.push(char.to_ascii_lowercase());
+                        }
+
+                        units_cache.clear();
+                    }
+                }
             }
         }
-
         prev_token = Some(char);
     }
 

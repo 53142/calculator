@@ -291,3 +291,16 @@ pub const CONSTANTS: [Constant; 4] = [
         value: "1.61803398874989484820",
     },
 ];
+
+pub struct Unit {
+    pub unit: &'static str,
+}
+
+pub const UNITS: [Unit; 2] = [
+    Unit {
+        unit: "deg",
+    },
+    Unit {
+        unit: "rad",
+    },
+];

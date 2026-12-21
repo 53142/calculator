@@ -4,16 +4,18 @@ use crate::calculator::model::{FUNCTIONS, OPERATORS};
 
 pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
     let mut operand_stack: Vec<f64> = Vec::new();
+    let mut operand_stack_units: Vec<Option<&str>> = Vec::new();
     for i in 0..input.len() {
         let token = input.get(i).ok_or(())?;
         println!("Processing token: {token}");
         if let Some(operator) = OPERATORS.iter().find(|o| o.operator == token) {
-            // println!("Found operator: {}", operator.operator);
+            println!("Found operator: {}", operator.operator);
 
             // Unary minus operators are special and need to be processed differently
             if operator.operator == "u-" {
                 let a = operand_stack.pop().ok_or(())?;
                 operand_stack.push(-a);
+                operand_stack_units.push(None);
                 continue;
             }
             // Factorials also need to be processed differently
@@ -22,12 +24,16 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
                 let a = operand_stack.pop().ok_or(())? as usize;
                 // temp to determine if working
                 operand_stack.push((1..=a).try_fold(1, usize::checked_mul).ok_or(())? as f64);
+                operand_stack_units.push(None);
                 continue;
             }
 
-            // prob don't need expect here?
+            // Units unused for now
+            // TODO: Implement units later
             let b = operand_stack.pop().ok_or(())?;
+            let b_unit = operand_stack_units.pop().ok_or(())?;
             let a = operand_stack.pop().ok_or(())?;
+            let a_unit = operand_stack_units.pop().ok_or(())?;
             // println!("Found operator: {}; a: {}; b: {}", operator.operator, a, b);
             operand_stack.push(match operator.operator {
                 "+" => a + b,
@@ -43,6 +49,7 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
         } else if let Some(function) = FUNCTIONS.iter().find(|f| f.function == token) {
             println!("Function: {}", function.function);
             let mut args = Vec::new();
+            let mut args_units = Vec::new();
 
             // If has 0 args, then can have an unlimited number of args
             if function.args == 0 {
@@ -55,8 +62,10 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
                         panic!("Expected {} args, got {} args", num_args, i + 1);
                     }
                     let op = operand_stack.pop().ok_or(())?;
-                    println!("Operator: {op}");
+                    println!("Operand: {op}");
+                    
                     args.push(op);
+                    args_units.push(operand_stack_units.pop().ok_or(())?);
                 }
                 println!("Args: {:?}", args);
             } else {
@@ -68,29 +77,47 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
                     // and display a helpful error message if this condition isn't met
                     operand_stack.pop().ok_or(())?;
                     args.push(operand_stack.pop().ok_or(())?);
+                    args_units.push(operand_stack_units.pop().ok_or(())?);
                 }
             }
 
+            let mut a = *args.get(0).ok_or(())?;
+            let a_unit = args_units.get(0).ok_or(())?;
+
+            // Convert units that are in degrees to radians
+            if *a_unit == Some("deg") {
+                a = a.to_radians();
+            }
+
+            // TODO: FINISH
             operand_stack.push(match function.function {
                 // Trig functions
-                "sin" => args.get(0).ok_or(())?.sin(),
-                "cos" => args.get(0).ok_or(())?.cos(),
-                "tan" => args.get(0).ok_or(())?.tan(),
-                "sec" => 1.0 / args.get(0).ok_or(())?.cos(),
-                "csc" => 1.0 / args.get(0).ok_or(())?.sin(),
-                "cot" => 1.0 / args.get(0).ok_or(())?.tan(),
+                "sin" => a.sin(),
+                "cos" => a.cos(),
+                "tan" => a.tan(),
+                "sec" => 1.0 / a.cos(),
+                "csc" => 1.0 / a.sin(),
+                "cot" => 1.0 / a.tan(),
                 // Inverse trig functions
-                "asin" => args.get(0).ok_or(())?.asin(),
-                "acos" => args.get(0).ok_or(())?.acos(),
-                "atan" => args.get(0).ok_or(())?.atan(),
-                "atan2" => args.get(0).ok_or(())?.atan2(*args.get(1).ok_or(())?),
-                "asec" => 1.0 / args.get(0).ok_or(())?.acos(),
-                "acsc" => 1.0 / args.get(0).ok_or(())?.asin(),
-                "acot" => 1.0 / args.get(0).ok_or(())?.atan(),
+                "asin" => a.asin(),
+                "acos" => a.acos(),
+                "atan" => a.atan(),
+                "atan2" => {
+                    let mut b = *args.get(1).ok_or(())?;
+                    let b_unit = args_units.get(1).ok_or(())?;
+                    // Convert units that are in degrees to radians
+                    if *b_unit == Some("deg") {
+                        b = b.to_radians();
+                    }
+                    a.atan2(b)
+                },
+                "asec" => 1.0 / a.acos(),
+                "acsc" => 1.0 / a.asin(),
+                "acot" => 1.0 / a.atan(),
                 // Hyperbolic trig functions
-                "sinh" => args.get(0).ok_or(())?.sinh(),
-                "cosh" => args.get(0).ok_or(())?.cosh(),
-                "tanh" => args.get(0).ok_or(())?.tanh(),
+                "sinh" => a.sinh(),
+                "cosh" => a.cosh(),
+                "tanh" => a.tanh(),
                 "sech" => 1.0 / args.get(0).ok_or(())?.cosh(),
                 "csch" => 1.0 / args.get(0).ok_or(())?.sinh(),
                 "coth" => 1.0 / args.get(0).ok_or(())?.tanh(),
@@ -184,7 +211,24 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
             });
             continue;
         } else {
-            operand_stack.push(token.parse::<f64>().map_err(|_| ())?); // sketchy error conversion
+            println!("Number or invalid");
+            let mut index = None;
+            for (i, t) in token.chars().enumerate() {
+                if t.is_alphabetic() {
+                    index = Some(i);
+                    break;
+                }
+            }
+            let (num, unit) = if index.is_some() {
+                let (num, unit) = token.split_at(index.unwrap());
+                (num.parse::<f64>().map_err(|_| ())?, Some(unit))
+            } else {
+                (token.parse::<f64>().map_err(|_| ())?, None)
+            };
+            operand_stack.push(num);
+            operand_stack_units.push(unit);
+            println!("operand stack units: {:?}", operand_stack_units);
+            println!("operand stack: {:?}", operand_stack);
             continue;
         }
     }

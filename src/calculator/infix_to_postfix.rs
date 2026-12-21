@@ -1,4 +1,4 @@
-use crate::calculator::model::{CONSTANTS, FUNCTIONS, OPERATORS};
+use crate::calculator::model::{CONSTANTS, FUNCTIONS, OPERATORS, UNITS};
 
 // Convert the infix tokens to postfix for evaluation
 // Uses the Shunting Yard Algorithm
@@ -13,16 +13,16 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, ()> {
     for token in input {
         println!("token: {}", token);
         match token {
-            // If token is number, can directly push to output
-            t if t.parse::<f32>().is_ok() => {
-                println!("Detected number");
+            // If token is a raw number or a number with units, can directly push to output
+            t if UNITS.iter().any(|u| t.replace(u.unit, "").parse::<f32>().is_ok()) => {
+                // println!("Detected number");
                 output.push(t);
                 println!("Output: {:?}", output);
-            }
+            }            
             // Functions are pushed directly to operator stack
             t if FUNCTIONS.iter().any(|f| f.function == t.as_str()) => {
                 operators.push(t);
-                println!("Detected function");
+                // println!("Detected function");
                 println!("Operators: {:?}", operators);
             }
             // If token is operator

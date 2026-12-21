@@ -33,4 +33,5 @@ The calculator still isn't perfect. There are some features I want to eventually
 - **Units** - support for being able to enter units like rad or deg for trig functions and maybe even eventually things like meters, kilograms, and seconds.
 - **Factorial** - add support for factorial operations (and maybe double factorial lol)
 - **Fix error messages**
-- check if clarifying parentheses are broken (5)+ is evaluated as 6 and prob other weird stuff
+- check if clarifying parentheses are broken (5)+ is evaluated as 6 and prob other weird stuff maybe has something to do with number of args being stored?
+- generalize factorial to gamma function (prob want to add support for imaginary numbers first) prob use this https://en.wikipedia.org/wiki/Lanczos_approximation
