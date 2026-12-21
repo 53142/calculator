@@ -1,5 +1,9 @@
 use crossterm::{
-    cursor::{self, MoveLeft, MoveToColumn, MoveUp}, event::{self, Event, KeyCode, KeyEventKind, KeyModifiers, ModifierKeyCode}, execute, style::Print, terminal::{Clear, ClearType, disable_raw_mode, enable_raw_mode},
+    cursor::{self, MoveLeft, MoveToColumn, MoveUp},
+    event::{self, Event, KeyCode, KeyEventKind, KeyModifiers, ModifierKeyCode},
+    execute,
+    style::Print,
+    terminal::{Clear, ClearType, disable_raw_mode, enable_raw_mode},
 };
 
 use std::{
@@ -47,7 +51,9 @@ fn main() -> io::Result<()> {
         if let Event::Key(key_event) = event::read()? {
             if key_event.kind == KeyEventKind::Press {
                 // Detect ctrl+c to exit
-                if key_event.code == KeyCode::Char('c') && key_event.modifiers == KeyModifiers::CONTROL {
+                if key_event.code == KeyCode::Char('c')
+                    && key_event.modifiers == KeyModifiers::CONTROL
+                {
                     break;
                 }
                 match key_event.code {
@@ -95,7 +101,13 @@ fn main() -> io::Result<()> {
                             while pos > 2 {
                                 // If first occurrence (!prev_in_loop), is currently at space char, so need to keep going until find another space char,
                                 // so don't break if !prev_in_loop
-                                if input.chars().nth(pos - 3).expect("Couldn't find char in input?") == ' ' && prev_in_loop {
+                                if input
+                                    .chars()
+                                    .nth(pos - 3)
+                                    .expect("Couldn't find char in input?")
+                                    == ' '
+                                    && prev_in_loop
+                                {
                                     break;
                                 }
                                 pos -= 1;
@@ -119,13 +131,22 @@ fn main() -> io::Result<()> {
                             while pos < 2 + input.len() {
                                 // If first occurrence (!prev_in_loop), is currently at space char, so need to keep going until find another space char,
                                 // so don't break if !prev_in_loop
-                                if input.chars().nth(pos - 2).expect("Couldn't find char in input?") == ' ' && prev_in_loop {
+                                if input
+                                    .chars()
+                                    .nth(pos - 2)
+                                    .expect("Couldn't find char in input?")
+                                    == ' '
+                                    && prev_in_loop
+                                {
                                     break;
                                 }
                                 pos += 1;
                                 prev_in_loop = true;
                             }
-                            execute!(stdout, MoveToColumn((pos as u16).min(input.len() as u16 + 2)))?;
+                            execute!(
+                                stdout,
+                                MoveToColumn((pos as u16).min(input.len() as u16 + 2))
+                            )?;
                             continue;
                         }
 
@@ -149,12 +170,8 @@ fn print_output(stdout: &mut Stdout, input: &str) -> io::Result<()> {
 
     let output: String = calculator::tokenize::tokenize(input)
         .ok()
-        .and_then(|tokens| {
-            calculator::infix_to_postfix::infix_to_postfix(tokens).ok()
-        })
-        .and_then(|postfix| {
-            calculator::evaluate::evaluate(postfix).ok()
-        })
+        .and_then(|tokens| calculator::infix_to_postfix::infix_to_postfix(tokens).ok())
+        .and_then(|postfix| calculator::evaluate::evaluate(postfix).ok())
         .map(|r| r.to_string())
         // Return empty string if error
         .unwrap_or_default();

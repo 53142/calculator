@@ -36,12 +36,11 @@ pub const OPERATORS: [Operator; 7] = [
         right_associative: true,
         precedence: 4,
     },
-
     Operator {
         operator: "!",
         right_associative: false,
         precedence: 6,
-    }
+    },
 ];
 
 pub struct FUNCTION {
@@ -296,11 +295,4 @@ pub struct Unit {
     pub unit: &'static str,
 }
 
-pub const UNITS: [Unit; 2] = [
-    Unit {
-        unit: "deg",
-    },
-    Unit {
-        unit: "rad",
-    },
-];
+pub const UNITS: [Unit; 2] = [Unit { unit: "deg" }, Unit { unit: "rad" }];

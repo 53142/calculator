@@ -59,12 +59,19 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
 
                 if !operators.is_empty() {
                     // First verify it's not part of a multichar operation
-                    let full_input = operators.clone().into_iter().collect::<String>().add(&char.to_string());     
+                    let full_input = operators
+                        .clone()
+                        .into_iter()
+                        .collect::<String>()
+                        .add(&char.to_string());
                     // Existing function contains it so user is prob typing function
-                    if FUNCTIONS.iter().any(|f| f.function.starts_with(&full_input)) {
+                    if FUNCTIONS
+                        .iter()
+                        .any(|f| f.function.starts_with(&full_input))
+                    {
                         operators.push(char);
                         continue;
-                    }               
+                    }
 
                     // End of multichar operators
                     output.push(operators.iter().collect());
@@ -96,7 +103,7 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
                 // If current char is '(' and previous char is num or ')', then there is an implied multiplication
                 if char == '(' && (matches!(prev_token, Some('0'..='9')) || prev_token == Some(')'))
                 {
-                    println!("Implied multiplication");
+                    // println!("Implied multiplication");
                     output.push("*".to_string());
                 }
 
@@ -108,20 +115,26 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
             // Add other chars to just be in array
             _ => {
                 // TODO: VALIDATE ALL THIS LOGIC
-                println!("Other char: {}", char);
+                // println!("Other char: {}", char);
 
                 // If char is part of a unit, then it needs to be cached
                 // and if the char finishes the unit, combined with the num
-                
+
                 // Number just typed before this char or char sequence
                 if prev_num {
-                    println!("Prev num");
+                    // println!("Prev num");
                     units_cache.push(char);
-                    println!("Units cache: {:?}", units_cache);
+                    // println!("Units cache: {:?}", units_cache);
                     // Check if char or char sequence is part of num
-                    if UNITS.iter().any(|u| u.unit.starts_with(&units_cache.iter().collect::<String>())) {
+                    if UNITS
+                        .iter()
+                        .any(|u| u.unit.starts_with(&units_cache.iter().collect::<String>()))
+                    {
                         // If units cache entirely matches the unit, then the user typed a unit so add it to the nums
-                        if UNITS.iter().any(|u| u.unit == &units_cache.iter().collect::<String>()) {
+                        if UNITS
+                            .iter()
+                            .any(|u| u.unit == &units_cache.iter().collect::<String>())
+                        {
                             num.append(&mut units_cache);
                         }
                         continue;
@@ -136,7 +149,7 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
                         for char in &units_cache {
                             // Since doing a multichar function, if previous char is a number or ')', then there is an implied multiplication
                             if matches!(prev_token, Some('0'..='9')) || prev_token == Some(')') {
-                                println!("Implied multiplcation");
+                                // println!("Implied multiplcation");
                                 output.push("*".to_string());
                             }
 
@@ -154,7 +167,7 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
                     }
                     // Since doing a multichar function, if previous char is a number or ')', then there is an implied multiplication
                     if matches!(prev_token, Some('0'..='9')) || prev_token == Some(')') {
-                        println!("Implied multiplcation");
+                        // println!("Implied multiplcation");
                         output.push("*".to_string());
                     }
 

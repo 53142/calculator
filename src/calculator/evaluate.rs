@@ -7,9 +7,9 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
     let mut operand_stack_units: Vec<Option<&str>> = Vec::new();
     for i in 0..input.len() {
         let token = input.get(i).ok_or(())?;
-        println!("Processing token: {token}");
+        // println!("Processing token: {token}");
         if let Some(operator) = OPERATORS.iter().find(|o| o.operator == token) {
-            println!("Found operator: {}", operator.operator);
+            // println!("Found operator: {}", operator.operator);
 
             // Unary minus operators are special and need to be processed differently
             if operator.operator == "u-" {
@@ -27,6 +27,9 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
                 operand_stack_units.push(None);
                 continue;
             }
+
+            // println!("Operand stack: {:?}", operand_stack);
+            // println!("Operand stack units: {:?}", operand_stack_units);
 
             // Units unused for now
             // TODO: Implement units later
@@ -46,8 +49,9 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
                     panic!("Found unimplemented operator!")
                 }
             });
+            operand_stack_units.push(None);
         } else if let Some(function) = FUNCTIONS.iter().find(|f| f.function == token) {
-            println!("Function: {}", function.function);
+            // println!("Function: {}", function.function);
             let mut args = Vec::new();
             let mut args_units = Vec::new();
 
@@ -64,12 +68,12 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
                         panic!("Expected {} args, got {} args", num_args, i + 1);
                     }
                     let op = operand_stack.pop().ok_or(())?;
-                    println!("Operand: {op}");
-                    
+                    // println!("Operand: {op}");
+
                     args.push(op);
                     args_units.push(operand_stack_units.pop().ok_or(())?);
                 }
-                println!("Args: {:?}", args);
+                // println!("Args: {:?}", args);
             } else {
                 // number of args the function can take is defined
                 // pop correct num of args for function
@@ -87,11 +91,11 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
 
             let mut a = *args.get(0).ok_or(())?;
             let a_unit = args_units.get(0).ok_or(())?;
-            println!("A unit: {:?}", a_unit);
+            // println!("A unit: {:?}", a_unit);
 
             // Convert units that are in degrees to radians
             if *a_unit == Some("deg") {
-                println!("Degree unit detected. Converting to rad");
+                // println!("Degree unit detected. Converting to rad");
                 a = a.to_radians();
             }
 
@@ -116,7 +120,7 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
                         b = b.to_radians();
                     }
                     a.atan2(b)
-                },
+                }
                 "asec" => 1.0 / a.acos(),
                 "acsc" => 1.0 / a.asin(),
                 "acot" => 1.0 / a.atan(),
@@ -124,16 +128,16 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
                 "sinh" => a.sinh(),
                 "cosh" => a.cosh(),
                 "tanh" => a.tanh(),
-                "sech" => 1.0 / args.get(0).ok_or(())?.cosh(),
-                "csch" => 1.0 / args.get(0).ok_or(())?.sinh(),
-                "coth" => 1.0 / args.get(0).ok_or(())?.tanh(),
+                "sech" => 1.0 / a.cosh(),
+                "csch" => 1.0 / a.sinh(),
+                "coth" => 1.0 / a.tanh(),
                 // Inverse hyperbolic functions
-                "asinh" => args.get(0).ok_or(())?.asinh(),
-                "acosh" => args.get(0).ok_or(())?.acosh(),
-                "atanh" => args.get(0).ok_or(())?.atanh(),
-                "asech" => 1.0 / args.get(0).ok_or(())?.acosh(),
-                "acsch" => 1.0 / args.get(0).ok_or(())?.asinh(),
-                "acoth" => 1.0 / args.get(0).ok_or(())?.atanh(),
+                "asinh" => a.asinh(),
+                "acosh" => a.acosh(),
+                "atanh" => a.atanh(),
+                "asech" => 1.0 / a.acosh(),
+                "acsch" => 1.0 / a.asinh(),
+                "acoth" => 1.0 / a.atanh(),
 
                 // Arithmetic mean
                 "mean" | "avg" | "am" => args.iter().sum::<f64>() / args.len() as f64,
@@ -165,7 +169,7 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
                     // Sort numbers so can easily count the ones next to each other that are the same to determine mode
                     let mut sorted = args;
                     sorted.sort_by(|a, b| a.total_cmp(b));
-                    println!("Sorted: {:?}", sorted);
+                    // println!("Sorted: {:?}", sorted);
 
                     // Temp set most common value
                     let mut mode = sorted[0];
@@ -215,9 +219,10 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
                     panic!("Function {} not yet implemented!", function.function)
                 }
             });
+            operand_stack_units.push(None);
             continue;
         } else {
-            println!("Number or invalid");
+            // println!("Number or invalid");
             let mut index = None;
             for (i, t) in token.chars().enumerate() {
                 if t.is_alphabetic() {
@@ -233,10 +238,13 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
             };
             operand_stack.push(num);
             operand_stack_units.push(unit);
-            println!("operand stack units: {:?}", operand_stack_units);
-            println!("operand stack: {:?}", operand_stack);
+            // println!("operand stack units: {:?}", operand_stack_units);
+            // println!("operand stack: {:?}", operand_stack);
             continue;
         }
     }
-    Ok(*operand_stack.get(0).ok_or(())?)
+
+    let raw_result = *operand_stack.get(0).ok_or(())?;
+    // Round to nearest 10 billionth to fix floating point precision issues
+    Ok((raw_result * 10_000_000_000.0).round() / 10_000_000_000.0)
 }
