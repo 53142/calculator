@@ -107,6 +107,7 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
             c if c.is_whitespace() => {}
             // Add other chars to just be in array
             _ => {
+                // TODO: VALIDATE ALL THIS LOGIC
                 println!("Other char: {}", char);
 
                 // If char is part of a unit, then it needs to be cached
@@ -123,6 +124,7 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
                         if UNITS.iter().any(|u| u.unit == &units_cache.iter().collect::<String>()) {
                             num.append(&mut units_cache);
                         }
+                        continue;
                     } else {
                         // Finish num
                         if !num.is_empty() {
@@ -144,6 +146,22 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
 
                         units_cache.clear();
                     }
+                } else {
+                    // Finish num
+                    if !num.is_empty() {
+                        output.push(num.iter().collect());
+                        num.clear();
+                    }
+                    // Since doing a multichar function, if previous char is a number or ')', then there is an implied multiplication
+                    if matches!(prev_token, Some('0'..='9')) || prev_token == Some(')') {
+                        println!("Implied multiplcation");
+                        output.push("*".to_string());
+                    }
+
+                    // Lowercase chars in order to correctly process capitalized functions like `SIN`
+                    operators.push(char.to_ascii_lowercase());
+
+                    units_cache.clear();
                 }
             }
         }

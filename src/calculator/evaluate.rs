@@ -56,6 +56,8 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
                 // Todo: figure out how to not get too many args
                 // can store the number of args as the first arg for the function to signify how many operands to pop
                 let num_args = operand_stack.pop().ok_or(())? as i32;
+                // Can ignore first operand unit stack bc is for the number of args
+                operand_stack_units.pop();
                 for i in 0..num_args {
                     // If there are no arguments left
                     if operand_stack.len() == 0 {
@@ -76,6 +78,8 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
                     // TODO: In the future probably implement a check to ensure the correct number of args is the number of detected args
                     // and display a helpful error message if this condition isn't met
                     operand_stack.pop().ok_or(())?;
+                    // Can ignore first operand unit stack bc is for the number of args
+                    operand_stack_units.pop();
                     args.push(operand_stack.pop().ok_or(())?);
                     args_units.push(operand_stack_units.pop().ok_or(())?);
                 }
@@ -83,9 +87,11 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, ()> {
 
             let mut a = *args.get(0).ok_or(())?;
             let a_unit = args_units.get(0).ok_or(())?;
+            println!("A unit: {:?}", a_unit);
 
             // Convert units that are in degrees to radians
             if *a_unit == Some("deg") {
+                println!("Degree unit detected. Converting to rad");
                 a = a.to_radians();
             }
 
