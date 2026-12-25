@@ -266,6 +266,8 @@ pub const FUNCTIONS: [FUNCTION; 51] = [
     },
 ];
 
+pub const PI: &'static str = "3.1415926535897932384626433832795028841971";
+
 pub struct Constant {
     pub constant: &'static str,
     pub value: &'static str,
@@ -274,7 +276,7 @@ pub struct Constant {
 pub const CONSTANTS: [Constant; 4] = [
     Constant {
         constant: "pi",
-        value: "3.14159265358979323846",
+        value: PI,
     },
     Constant {
         constant: "e",

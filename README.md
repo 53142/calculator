@@ -19,7 +19,8 @@ The evaluation is the final stage of the program. In this stage, the postfix inp
 
 ## Running
 The program can be run by navigating the releases located in github and running the latest executable. It can be run from the command line like `.\program.exe 2+2`. The query can be passed into the calculator as an argument like shown previously or by manually entering an expression after running the program.
-Note: Powershell does not properly send the program input so use Command Prompt for best results!
+While in theory this program should work on linux machines, it has not been tested so for best results use a windows machine!
+Note: Windows Powershell does not properly send the program input so use Command Prompt for best results!
 
 ## Pictures
 Example calculator output. There is a small floating point precision error just due to how floating point numbers are stored.

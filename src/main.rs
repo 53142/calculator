@@ -5,6 +5,7 @@ use crossterm::{
     style::Print,
     terminal::{Clear, ClearType, enable_raw_mode},
 };
+use sysinfo::{ProcessRefreshKind, RefreshKind, System};
 
 use std::{
     env,
@@ -24,6 +25,23 @@ enum InputType {
 
 // Main function to handle user input and interfacing with calculator
 fn main() -> io::Result<()> {
+    // Detect if the user is running powershell and warn them
+    // Powershell doesn't properly parse user input with things like commas if the user doesn't put the input in quotes
+    if running_in_powershell() {
+        println!(
+            "Warning: running this program in Powershell might cause unexpected behavior due to its input handling. Press enter to continue."
+        );
+        let mut input = String::new();
+        loop {
+            io::stdin()
+                .read_line(&mut input)
+                .expect("Unable to read user input");
+            if !input.is_empty() {
+                break;
+            }
+        }
+    }
+
     // First check if the user manually inputed a query
     // If they did so, the answer is just returned wtihout doing the live update thing
     let mut cmd_args: Vec<String> = env::args().collect();
@@ -206,6 +224,39 @@ fn main() -> io::Result<()> {
         }
     }
     Ok(())
+}
+
+fn running_in_powershell() -> bool {
+    let Ok(sys) = System::new_with_specifics(
+        RefreshKind::nothing().with_processes(ProcessRefreshKind::nothing()),
+    ) else {
+        // Just return false if there is an error
+        return false;
+    };
+
+    let mut current_pid = match sysinfo::get_current_pid() {
+        Ok(pid) => pid,
+        Err(_) => return false,
+    };
+
+    for _ in 0..5 {
+        let Some(p) = sys.process(current_pid) else {
+            return false;
+        };
+
+        let p_name = p.name().to_string_lossy().to_lowercase();
+        if p_name == "powershell.exe" {
+            return true;
+        }
+
+        // Couldn't find match, so try traversing up to parent process
+        match p.parent() {
+            Some(parent_pid) => current_pid = parent_pid,
+            None => break,
+        }
+    }
+
+    false
 }
 
 // Return the type of input that a user input is

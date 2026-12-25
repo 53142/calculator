@@ -11,9 +11,7 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
         let token = input
             .get(i)
             .ok_or("Unable to get token associated with input. How did this happen?")?;
-        // println!("Processing token: {token}");
         if let Some(operator) = OPERATORS.iter().find(|o| o.operator == token) {
-            // println!("Found operator: {}", operator.operator);
 
             // Unary minus operators are special and need to be processed differently
             if operator.operator == "u-" {
@@ -35,20 +33,17 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
                 continue;
             }
 
-            // println!("Operand stack: {:?}", operand_stack);
-            // println!("Operand stack units: {:?}", operand_stack_units);
-
             // Units unused for now
             // TODO: Implement units later
             let b = operand_stack.pop().ok_or("Unable to get 2nd operand")?;
-            let b_unit = operand_stack_units
+            let _ = operand_stack_units
                 .pop()
                 .ok_or("Unable to get 2nd operand unit")?;
             let a = operand_stack.pop().ok_or("Unable to get 1st operand")?;
-            let a_unit = operand_stack_units
+            let _ = operand_stack_units
                 .pop()
                 .ok_or("Unable to get 1st operand unit")?;
-            // println!("Found operator: {}; a: {}; b: {}", operator.operator, a, b);
+
             operand_stack.push(match operator.operator {
                 "+" => a + b,
                 "-" => a - b,
@@ -60,14 +55,11 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
             });
             operand_stack_units.push(None);
         } else if let Some(function) = FUNCTIONS.iter().find(|f| f.function == token) {
-            // println!("Function: {}", function.function);
             let mut args = Vec::new();
             let mut args_units = Vec::new();
 
             // If has 0 args, then can have an unlimited number of args
             if function.args == 0 {
-                // Todo: figure out how to not get too many args
-                // can store the number of args as the first arg for the function to signify how many operands to pop
                 let num_args = operand_stack
                     .pop()
                     .ok_or("Unable to read number of arguments for function")?
@@ -82,7 +74,6 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
                     let op = operand_stack
                         .pop()
                         .ok_or("Unable to get operand for function")?;
-                    // println!("Operand: {op}");
 
                     args.push(op);
                     args_units.push(
@@ -91,7 +82,6 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
                             .ok_or("Unable to remove unit for function operand")?,
                     );
                 }
-                // println!("Args: {:?}", args);
             } else {
                 // number of args the function can take is defined
                 // pop correct num of args for function
@@ -121,11 +111,9 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
             let a_unit = args_units
                 .get(0)
                 .ok_or("Unable to get first operand unit for function")?;
-            // println!("A unit: {:?}", a_unit);
 
             // Convert units that are in degrees to radians
             if *a_unit == Some("deg") {
-                // println!("Degree unit detected. Converting to rad");
                 a = a.to_radians();
             }
 
@@ -322,8 +310,6 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
             };
             operand_stack.push(num);
             operand_stack_units.push(unit);
-            // println!("operand stack units: {:?}", operand_stack_units);
-            // println!("operand stack: {:?}", operand_stack);
             continue;
         }
     }
