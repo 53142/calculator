@@ -1,18 +1,26 @@
 use crossterm::{
     cursor::{self, MoveLeft, MoveToColumn, MoveUp},
-    event::{self, Event, KeyCode, KeyEventKind, KeyModifiers, ModifierKeyCode},
+    event::{self, Event, KeyCode, KeyEventKind, KeyModifiers},
     execute,
     style::Print,
-    terminal::{Clear, ClearType, disable_raw_mode, enable_raw_mode},
+    terminal::{Clear, ClearType, enable_raw_mode},
 };
 
 use std::{
     env,
-    io::{self, Cursor, Stdout, stdout},
+    io::{self, Stdout, stdout},
 };
 
 mod calculator;
 mod test;
+
+#[derive(PartialEq)]
+enum InputType {
+    Whitespace,
+    Num,
+    Letter,
+    Other,
+}
 
 // Main function to handle user input and interfacing with calculator
 fn main() -> io::Result<()> {
@@ -47,20 +55,29 @@ fn main() -> io::Result<()> {
 
     loop {
         // Read user inputs
-        // TODO: ADD SUPPORT FOR MOVING CURSOR LEFT AND RIGHT AND DEL
         if let Event::Key(key_event) = event::read()? {
             if key_event.kind == KeyEventKind::Press {
-                // Detect ctrl+c to exit
-                if key_event.code == KeyCode::Char('c')
-                    && key_event.modifiers == KeyModifiers::CONTROL
-                {
-                    break;
-                }
                 match key_event.code {
                     KeyCode::Esc => {
                         break;
                     }
                     KeyCode::Char(c) => {
+                        // Detect ctrl+c to exit
+                        if c == 'c' && key_event.modifiers == KeyModifiers::CONTROL {
+                            break;
+                        }
+
+                        // Ctrl+w can be triggered if the user presses ctrl+backspace
+                        if c == 'w' && key_event.modifiers == KeyModifiers::CONTROL {
+                            backspace_word(&mut input, cursor::position()?.0, &mut stdout);
+                            continue;
+                        }
+                        
+                        // if c == 'd' && key_event.modifiers == KeyModifiers::CONTROL {
+                        //     delete_word(&mut input, cursor::position()?.0, &mut stdout);
+                        //     continue;
+                        // }
+
                         // Save user input
                         input.insert(cursor::position()?.0 as usize - 2, c);
 
@@ -68,6 +85,12 @@ fn main() -> io::Result<()> {
                     }
                     KeyCode::Backspace => {
                         let cursor_pos = cursor::position()?.0;
+
+                        if key_event.modifiers == KeyModifiers::CONTROL {
+                            backspace_word(&mut input, cursor_pos, &mut stdout);
+                            continue;
+                        }
+
                         // Only backspace if not at the far left
                         if cursor_pos > 2 {
                             input.remove((cursor_pos as usize - 3).max(0).min(input.len() - 1));
@@ -80,6 +103,12 @@ fn main() -> io::Result<()> {
                     }
                     KeyCode::Delete => {
                         let cursor_pos = cursor::position()?.0;
+
+                        // if key_event.modifiers == KeyModifiers::CONTROL {
+                        //     delete_word(&mut input, cursor_pos, &mut stdout);
+                        //     continue;
+                        // }
+
                         // Only backspace if not at the far left
                         if cursor_pos < input.len() as u16 + 2 {
                             input.remove((cursor_pos as usize - 2).max(0).min(input.len() - 1));
@@ -93,25 +122,28 @@ fn main() -> io::Result<()> {
                     KeyCode::Left => {
                         let current_pos = cursor::position()?.0;
 
-                        // Ctrl left arrow support
+                        // Ctrl+left arrow support
+                        // Keep moving back until reach a different type of char then the current char
+                        // Types of chars are: whitespace, nums, letters, and others
                         if key_event.modifiers == KeyModifiers::CONTROL {
-                            // Keep moving back until reach a space or the end
-                            let mut pos = current_pos as usize;
-                            let mut prev_in_loop = false;
+                            let input_chars: Vec<char> = input.chars().collect();
+
+                            // Prevent invalid indices
+                            if current_pos < 3 {
+                                continue;
+                            }
+
+                            let cursor_pos_char = input_chars.get(current_pos as usize - 3).expect("Couldn't find current char in input");
+
+                            let mut pos = current_pos as usize - 1;
                             while pos > 2 {
-                                // If first occurrence (!prev_in_loop), is currently at space char, so need to keep going until find another space char,
-                                // so don't break if !prev_in_loop
-                                if input
-                                    .chars()
-                                    .nth(pos - 3)
-                                    .expect("Couldn't find char in input?")
-                                    == ' '
-                                    && prev_in_loop
-                                {
+                                // println!("Pos: {pos}");
+                                let new_char = input_chars.get(pos - 3).expect("Couldn't find char in current pos");
+                                // Type of char changed
+                                if classify_user_input(new_char) != classify_user_input(cursor_pos_char) {
                                     break;
                                 }
                                 pos -= 1;
-                                prev_in_loop = true;
                             }
                             execute!(stdout, MoveToColumn(pos as u16))?;
                             continue;
@@ -123,38 +155,35 @@ fn main() -> io::Result<()> {
                     KeyCode::Right => {
                         let current_pos = cursor::position()?.0;
 
-                        // Ctrl right arrow support
+                        // Ctrl+right arrow support
+                        // Keep moving back until reach a different type of char then the current char
+                        // Types of chars are: whitespace, nums, letters, and others
                         if key_event.modifiers == KeyModifiers::CONTROL {
-                            // Keep moving back until reach a space or the end
-                            let mut pos = current_pos as usize;
-                            let mut prev_in_loop = false;
-                            while pos < 2 + input.len() {
-                                // If first occurrence (!prev_in_loop), is currently at space char, so need to keep going until find another space char,
-                                // so don't break if !prev_in_loop
-                                if input
-                                    .chars()
-                                    .nth(pos - 2)
-                                    .expect("Couldn't find char in input?")
-                                    == ' '
-                                    && prev_in_loop
-                                {
+                            let input_chars: Vec<char> = input.chars().collect();
+
+                            // Prevent invalid indices
+                            if current_pos > input.len() as u16 + 1 {
+                                continue;
+                            }
+
+                            let cursor_pos_char = input_chars.get(current_pos as usize - 2).expect("Couldn't find current char in input");
+
+                            let mut pos = current_pos as usize + 1;
+                            while pos < input.len() + 2 {
+                                // println!("Pos: {pos}");
+                                let new_char = input_chars.get(pos - 2).expect("Couldn't find char in current pos");
+                                // Type of char changed
+                                if classify_user_input(new_char) != classify_user_input(cursor_pos_char) {
                                     break;
                                 }
                                 pos += 1;
-                                prev_in_loop = true;
                             }
-                            execute!(
-                                stdout,
-                                MoveToColumn((pos as u16).min(input.len() as u16 + 2))
-                            )?;
+                            execute!(stdout, MoveToColumn(pos as u16))?;
                             continue;
                         }
 
-                        // Limit cursor movement to ensure it doesn't move too far right
-                        execute!(
-                            stdout,
-                            MoveToColumn((current_pos + 1).min(input.len() as u16 + 2))
-                        )?
+                        // Limit cursor movement to ensure it doesn't move too far left
+                        execute!(stdout, MoveToColumn((current_pos + 1).min(input.len() as u16 + 2)))?
                     }
                     _ => {}
                 }
@@ -163,6 +192,93 @@ fn main() -> io::Result<()> {
     }
     Ok(())
 }
+
+// Return the type of input that a user input is
+// Used for raw mode ctrl+arrow or ctrl+delete/backspace support
+fn classify_user_input(input: &char) -> InputType {
+    match input {
+        i if i.is_alphabetic() => InputType::Letter,
+        i if i.is_numeric() => InputType::Num,
+        i if i.is_whitespace() => InputType::Whitespace,
+        _ => InputType::Other
+    }
+}
+
+fn backspace_word(input: &mut String, cursor_pos: u16, stdout: &mut Stdout) {
+    // Reject invalid indices
+    if cursor_pos < 3 {
+        return;
+    }
+
+    // User input
+    let input_chars: &Vec<char> = &input.chars().collect();
+
+    // User input char at the cursor position
+    let cursor_pos_char = input_chars.get(cursor_pos as usize - 3).expect("Couldn't find current char in input");
+
+    // New position to check
+    let mut pos = cursor_pos as usize - 1;
+    loop {
+        println!("Pos: {pos}");
+        println!("input: {input}");
+        if pos < 2 {
+            break;
+        }
+
+        // Get new char to compare input to
+        let new_char = input_chars.get(pos - 2).expect("Couldn't find char in current pos");
+        println!("New char: {new_char}");
+
+        // Type of char changed, so should stop 
+        if classify_user_input(new_char) != classify_user_input(cursor_pos_char) {
+            break;
+        }
+
+        // Remove new char
+        input.remove((pos as usize - 2).max(0).min(input.len() - 1));
+        pos -= 1;
+    }
+    execute!(stdout, MoveToColumn(pos as u16)).expect("Couldn't move to column");
+    print_output(stdout, &input).expect("Unable to print output");
+}
+
+// fn delete_word(input: &mut String, cursor_pos: u16, stdout: &mut Stdout) {
+//     // Reject invalid indices
+//     if cursor_pos as usize > 2 + input.len() {
+//         return;
+//     }
+
+//     // User input
+//     let input_chars: &Vec<char> = &input.chars().collect();
+
+//     // User input char at the cursor position
+//     let cursor_pos_char = input_chars.get(cursor_pos as usize - 3).expect("Couldn't find current char in input");
+
+//     // New position to check
+//     let mut pos = cursor_pos as usize + 1;
+//     loop {
+//         println!("Pos: {pos}");
+//         println!("input: {input}");
+//         if pos > input.len() + 1 {
+//             break;
+//         }
+
+//         // Get new char to compare input to
+//         let new_char = input_chars.get(pos - 1).expect("Couldn't find char in current pos");
+//         println!("New char: {new_char}");
+
+//         // Type of char changed, so should stop 
+//         if classify_user_input(new_char) != classify_user_input(cursor_pos_char) {
+//             break;
+//         }
+
+//         // Remove new char
+//         input.remove((pos as usize - 1).max(0).min(input.len() - 1));
+//         pos += 1;
+//     }
+//     execute!(stdout, MoveToColumn(pos as u16)).expect("Couldn't move to column");
+//     print_output(stdout, &input).expect("Unable to print output");
+// }
 
 fn print_output(stdout: &mut Stdout, input: &str) -> io::Result<()> {
     // first save initial cursor position

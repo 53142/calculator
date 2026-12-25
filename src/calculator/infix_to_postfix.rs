@@ -90,11 +90,7 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, ()> {
 
                 operators.push("(".to_string());
                 // If function, start count at 1 bc min of 1 parameter
-                function_operands.push(if is_function {
-                    Some(1)
-                } else {
-                    None
-                });
+                function_operands.push(if is_function { Some(1) } else { None });
                 // println!("Operators: {:?}", operators);
             }
             t if t == ")" => {
@@ -112,9 +108,10 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, ()> {
                 // Add last parameter to output if is a function
                 if let Some(Some(c)) = function_operands.pop() {
                     output.push(c.to_string());
-                    if operators.last().is_some_and(|o| {
-                        FUNCTIONS.iter().any(|f| f.function == o)
-                    }) {
+                    if operators
+                        .last()
+                        .is_some_and(|o| FUNCTIONS.iter().any(|f| f.function == o))
+                    {
                         output.push(operators.pop().ok_or(())?);
                     }
                 }

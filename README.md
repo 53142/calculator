@@ -31,7 +31,7 @@ Another example of the calculator output, showcasing the ability to use nested e
 ## Future Features
 The calculator still isn't perfect. There are some features I want to eventually add in the future.
 - **Live evaluation** - refine ctrl+arrow slightly to only delete sequences of alphanumeric chars, nums, and whitespace prob & add ctrl+delete and ctrl+backspace support
-- **Units** - support for being able to enter units like rad or deg for trig functions and maybe even eventually things like meters, kilograms, and seconds.
+- **Units** - add support for SI units.
 - **Factorial** - add support for factorial operations (and maybe double factorial lol)
 - **Fix error messages**
 - check if clarifying parentheses are broken (5)+ is evaluated as 6 and prob other weird stuff maybe has something to do with number of args being stored?
