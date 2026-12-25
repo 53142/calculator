@@ -38,8 +38,8 @@ fn main() -> io::Result<()> {
             )
             .map_err(|_| std::io::Error::new(std::io::ErrorKind::Other, ""))?,
         )
-        .map(|r| r.to_string())
-        .unwrap_or("".to_string());
+        .map(|r| r.to_string()) // convert result to string
+        .unwrap_or("".to_string()); // hide errors
         println!("{output}");
 
         return Ok(());
@@ -72,7 +72,7 @@ fn main() -> io::Result<()> {
                             backspace_word(&mut input, cursor::position()?.0, &mut stdout);
                             continue;
                         }
-                        
+
                         // if c == 'd' && key_event.modifiers == KeyModifiers::CONTROL {
                         //     delete_word(&mut input, cursor::position()?.0, &mut stdout);
                         //     continue;
@@ -133,14 +133,20 @@ fn main() -> io::Result<()> {
                                 continue;
                             }
 
-                            let cursor_pos_char = input_chars.get(current_pos as usize - 3).expect("Couldn't find current char in input");
+                            let cursor_pos_char = input_chars
+                                .get(current_pos as usize - 3)
+                                .expect("Couldn't find current char in input");
 
                             let mut pos = current_pos as usize - 1;
                             while pos > 2 {
                                 // println!("Pos: {pos}");
-                                let new_char = input_chars.get(pos - 3).expect("Couldn't find char in current pos");
+                                let new_char = input_chars
+                                    .get(pos - 3)
+                                    .expect("Couldn't find char in current pos");
                                 // Type of char changed
-                                if classify_user_input(new_char) != classify_user_input(cursor_pos_char) {
+                                if classify_user_input(new_char)
+                                    != classify_user_input(cursor_pos_char)
+                                {
                                     break;
                                 }
                                 pos -= 1;
@@ -166,14 +172,20 @@ fn main() -> io::Result<()> {
                                 continue;
                             }
 
-                            let cursor_pos_char = input_chars.get(current_pos as usize - 2).expect("Couldn't find current char in input");
+                            let cursor_pos_char = input_chars
+                                .get(current_pos as usize - 2)
+                                .expect("Couldn't find current char in input");
 
                             let mut pos = current_pos as usize + 1;
                             while pos < input.len() + 2 {
                                 // println!("Pos: {pos}");
-                                let new_char = input_chars.get(pos - 2).expect("Couldn't find char in current pos");
+                                let new_char = input_chars
+                                    .get(pos - 2)
+                                    .expect("Couldn't find char in current pos");
                                 // Type of char changed
-                                if classify_user_input(new_char) != classify_user_input(cursor_pos_char) {
+                                if classify_user_input(new_char)
+                                    != classify_user_input(cursor_pos_char)
+                                {
                                     break;
                                 }
                                 pos += 1;
@@ -183,7 +195,10 @@ fn main() -> io::Result<()> {
                         }
 
                         // Limit cursor movement to ensure it doesn't move too far left
-                        execute!(stdout, MoveToColumn((current_pos + 1).min(input.len() as u16 + 2)))?
+                        execute!(
+                            stdout,
+                            MoveToColumn((current_pos + 1).min(input.len() as u16 + 2))
+                        )?
                     }
                     _ => {}
                 }
@@ -200,7 +215,7 @@ fn classify_user_input(input: &char) -> InputType {
         i if i.is_alphabetic() => InputType::Letter,
         i if i.is_numeric() => InputType::Num,
         i if i.is_whitespace() => InputType::Whitespace,
-        _ => InputType::Other
+        _ => InputType::Other,
     }
 }
 
@@ -214,7 +229,9 @@ fn backspace_word(input: &mut String, cursor_pos: u16, stdout: &mut Stdout) {
     let input_chars: &Vec<char> = &input.chars().collect();
 
     // User input char at the cursor position
-    let cursor_pos_char = input_chars.get(cursor_pos as usize - 3).expect("Couldn't find current char in input");
+    let cursor_pos_char = input_chars
+        .get(cursor_pos as usize - 3)
+        .expect("Couldn't find current char in input");
 
     // New position to check
     let mut pos = cursor_pos as usize - 1;
@@ -226,10 +243,12 @@ fn backspace_word(input: &mut String, cursor_pos: u16, stdout: &mut Stdout) {
         }
 
         // Get new char to compare input to
-        let new_char = input_chars.get(pos - 2).expect("Couldn't find char in current pos");
+        let new_char = input_chars
+            .get(pos - 2)
+            .expect("Couldn't find char in current pos");
         println!("New char: {new_char}");
 
-        // Type of char changed, so should stop 
+        // Type of char changed, so should stop
         if classify_user_input(new_char) != classify_user_input(cursor_pos_char) {
             break;
         }
@@ -267,7 +286,7 @@ fn backspace_word(input: &mut String, cursor_pos: u16, stdout: &mut Stdout) {
 //         let new_char = input_chars.get(pos - 1).expect("Couldn't find char in current pos");
 //         println!("New char: {new_char}");
 
-//         // Type of char changed, so should stop 
+//         // Type of char changed, so should stop
 //         if classify_user_input(new_char) != classify_user_input(cursor_pos_char) {
 //             break;
 //         }

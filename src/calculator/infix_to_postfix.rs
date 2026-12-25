@@ -3,7 +3,7 @@ use crate::calculator::model::{CONSTANTS, FUNCTIONS, OPERATORS, UNITS};
 // Convert the infix tokens to postfix for evaluation
 // Uses the Shunting Yard Algorithm
 // Implementation from https://en.wikipedia.org/wiki/Shunting_yard_algorithm
-pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, ()> {
+pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, &'static str> {
     let mut output = Vec::new();
 
     let mut operators = Vec::new();
@@ -48,14 +48,14 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, ()> {
                             .map(|o| o.precedence)
                             // Check if function (functions all have a precedence of 1)
                             .or_else(|| FUNCTIONS.iter().any(|f| f.function == o2).then_some(1))
-                            .ok_or(())?;
+                            .ok_or("Unable to find operator precedence")?;
                         if o2_precedence < o1.precedence
                             || (o2_precedence == o1.precedence && o1.right_associative)
                         {
                             break;
                         }
 
-                        let a = operators.pop().ok_or(())?;
+                        let a = operators.pop().ok_or("Unable to remove operator")?;
                         // println!("Adding operator: {:?} to output: {:?}", a, output);
                         output.push(a);
                     }
@@ -67,15 +67,15 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, ()> {
             }
             t if t == "," => {
                 // println!("Detected comma");
-                while operators.last().ok_or(())? != "(" {
-                    output.push(operators.pop().ok_or(())?)
+                while operators.last().ok_or("Unable to get operator")? != "(" {
+                    output.push(operators.pop().ok_or("Unable to remove operator")?)
                 }
 
                 // Another argument specified
                 if let Some(Some(c)) = function_operands.last_mut() {
                     *c += 1;
                 } else {
-                    return Err(());
+                    return Err("Unable to get function operand");
                 }
                 // println!("Operators: {:?}", operators);
                 // println!("Output: {:?}", output);
@@ -95,15 +95,15 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, ()> {
             }
             t if t == ")" => {
                 // println!("Detected ')'");
-                while operators.last().ok_or(())? != "(" {
-                    let op = operators.pop().ok_or(())?;
+                while operators.last().ok_or("Unable to get operator")? != "(" {
+                    let op = operators.pop().ok_or("Unable to remove operator")?;
                     output.push(op)
                 }
                 // println!("New Operators: {:?}", operators);
                 // println!("New Output: {:?}", output);
                 // Should be left parentheses at top of operator stack
                 // Can just discard it
-                operators.pop().ok_or(())?;
+                operators.pop().ok_or("Unable to remove operator")?;
 
                 // Add last parameter to output if is a function
                 if let Some(Some(c)) = function_operands.pop() {
@@ -112,7 +112,7 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, ()> {
                         .last()
                         .is_some_and(|o| FUNCTIONS.iter().any(|f| f.function == o))
                     {
-                        output.push(operators.pop().ok_or(())?);
+                        output.push(operators.pop().ok_or("Unable to remove operator")?);
                     }
                 }
                 // println!("Operators: {:?}", operators);
@@ -136,7 +136,7 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, ()> {
             // Silently fail
             // panic!("Invalid function inputed!")
         }
-        output.push(operators.pop().ok_or(())?)
+        output.push(operators.pop().ok_or("Unable to remove operator")?)
     }
 
     Ok(output)

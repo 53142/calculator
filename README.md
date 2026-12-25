@@ -29,11 +29,7 @@ Another example of the calculator output, showcasing the ability to use nested e
 ![Another example calculator output](image-1.png)
 
 ## Future Features
-The calculator still isn't perfect. There are some features I want to eventually add in the future.
-- **Live evaluation** - refine ctrl+arrow slightly to only delete sequences of alphanumeric chars, nums, and whitespace prob & add ctrl+delete and ctrl+backspace support
+The calculator still isn't perfect. There are some things I want to change:
+- **Live evaluation** - fix ctrl+del
 - **Units** - add support for SI units.
-- **Factorial** - add support for factorial operations (and maybe double factorial lol)
-- **Fix error messages**
-- check if clarifying parentheses are broken (5)+ is evaluated as 6 and prob other weird stuff maybe has something to do with number of args being stored?
-- generalize factorial to gamma function (prob want to add support for imaginary numbers first) prob use this https://en.wikipedia.org/wiki/Lanczos_approximation
 - add support for adding units to constants like `pi`

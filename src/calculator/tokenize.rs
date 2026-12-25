@@ -4,7 +4,7 @@ use crate::calculator::model::{FUNCTIONS, OPERATORS, UNITS};
 // Stores tokenization code for the calculator
 
 // Convert input string to tokens that can be parsed by the program
-pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
+pub fn tokenize(input: &str) -> Result<Vec<String>, &'static str> {
     let input: Vec<char> = input.trim().chars().collect();
     let mut output = Vec::new();
 
@@ -44,7 +44,10 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, ()> {
                             .iter()
                             .filter(|o| o.operator.len() == 1) // filter by operators with length of 1 to not get the unary minus operator
                             .any(|o| o.operator == prev_token.unwrap().to_string())
-                        || prev_token.ok_or(())?.to_string() == "(")
+                        || prev_token
+                            .ok_or("Unable to get previous token")?
+                            .to_string()
+                            == "(")
                 {
                     // println!("Unary minus");
                     output.push("u-".to_string());
