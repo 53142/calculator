@@ -4,7 +4,7 @@ pub struct Operator {
     pub precedence: u8,          // greater means that operation is performed first
 }
 
-pub const OPERATORS: [Operator; 7] = [
+pub const OPERATORS: [Operator; 8] = [
     Operator {
         operator: "+",
         right_associative: false,
@@ -28,7 +28,7 @@ pub const OPERATORS: [Operator; 7] = [
     Operator {
         operator: "^",
         right_associative: true,
-        precedence: 5,
+        precedence: 6,
     },
     // Unary minus should have lower precedence than '^' so something like `-1^2` isn't evaluated as `(-1)^2`
     Operator {
@@ -39,8 +39,15 @@ pub const OPERATORS: [Operator; 7] = [
     Operator {
         operator: "!",
         right_associative: false,
-        precedence: 6,
+        precedence: 7,
     },
+
+    // Implicit multiplication operator for units
+    Operator {
+        operator: "u*",
+        right_associative: false,
+        precedence: 5,
+    }
 ];
 
 pub struct FUNCTION {
@@ -295,6 +302,16 @@ pub const CONSTANTS: [Constant; 4] = [
 
 pub struct Unit {
     pub unit: &'static str,
+    pub relative_val: f64, // stores the value relative to the base unit
 }
 
-pub const UNITS: [Unit; 2] = [Unit { unit: "deg" }, Unit { unit: "rad" }];
+// pub const UNITS: [Unit; 2] = [
+//     Unit {
+//         unit: "deg",
+//         relative_val: 1.0,
+//     },
+//     Unit {
+//         unit: "rad",
+//         relative_val: 1.0,
+//     }
+// ];

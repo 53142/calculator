@@ -12,7 +12,6 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
             .get(i)
             .ok_or("Unable to get token associated with input. How did this happen?")?;
         if let Some(operator) = OPERATORS.iter().find(|o| o.operator == token) {
-
             // Unary minus operators are special and need to be processed differently
             if operator.operator == "u-" {
                 let a = operand_stack
@@ -85,13 +84,23 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
             } else {
                 // number of args the function can take is defined
                 // pop correct num of args for function
+
+                // Can ignore the first operand that states number of args bc we know the number of args that should be here
+                // TODO: In the future probably implement a check to ensure the correct number of args is the number of detected args
+                // and display a helpful error message if this condition isn't met
+                let supplied_num_args = operand_stack.pop().ok_or("Unable to remove first operand for function (should denote number of args)")?;
+                // Can ignore first operand unit stack bc is for the number of args
+                operand_stack_units.pop();
+
+                let actual_num_args = function.args;
+                
+                // If the user entered a different number of arguments than the required number, return because there is an error
+                if supplied_num_args as u8 != actual_num_args {
+                    return Err("Invalid number of arguments entered");
+                }
+
                 for _ in 0..function.args {
-                    // Can ignore the first operand that states number of args bc we know the number of args that should be here
-                    // TODO: In the future probably implement a check to ensure the correct number of args is the number of detected args
-                    // and display a helpful error message if this condition isn't met
-                    operand_stack.pop().ok_or("Unable to remove first operand for function (should denote number of args)")?;
-                    // Can ignore first operand unit stack bc is for the number of args
-                    operand_stack_units.pop();
+                    println!("Operand_stack: {:?}", operand_stack);
                     args.push(
                         operand_stack
                             .pop()
@@ -190,7 +199,6 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
                     // Sort numbers so can easily count the ones next to each other that are the same to determine mode
                     let mut sorted = args;
                     sorted.sort_by(|a, b| a.total_cmp(b));
-                    // println!("Sorted: {:?}", sorted);
 
                     // Temp set most common value
                     let mut mode = sorted[0];
@@ -285,7 +293,6 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
             operand_stack_units.push(None);
             continue;
         } else {
-            // println!("Number or invalid");
             let mut index = None;
             for (i, t) in token.chars().enumerate() {
                 if t.is_alphabetic() {

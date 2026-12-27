@@ -1,9 +1,5 @@
 use crossterm::{
-    cursor::{self, MoveLeft, MoveToColumn, MoveUp},
-    event::{self, Event, KeyCode, KeyEventKind, KeyModifiers},
-    execute,
-    style::Print,
-    terminal::{Clear, ClearType, enable_raw_mode},
+    cursor::{self, MoveLeft, MoveToColumn, MoveUp}, event::{self, Event, KeyCode, KeyEventKind, KeyModifiers}, execute, style::Print, terminal::{Clear, ClearType, disable_raw_mode, enable_raw_mode},
 };
 use sysinfo::{ProcessRefreshKind, RefreshKind, System};
 
@@ -157,7 +153,6 @@ fn main() -> io::Result<()> {
 
                             let mut pos = current_pos as usize - 1;
                             while pos > 2 {
-                                // println!("Pos: {pos}");
                                 let new_char = input_chars
                                     .get(pos - 3)
                                     .expect("Couldn't find char in current pos");
@@ -196,7 +191,6 @@ fn main() -> io::Result<()> {
 
                             let mut pos = current_pos as usize + 1;
                             while pos < input.len() + 2 {
-                                // println!("Pos: {pos}");
                                 let new_char = input_chars
                                     .get(pos - 2)
                                     .expect("Couldn't find char in current pos");
@@ -223,6 +217,9 @@ fn main() -> io::Result<()> {
             }
         }
     }
+
+    // Try to disable raw mode to ensure the terminal isn't stuck in raw mode
+    let _ = disable_raw_mode();
     Ok(())
 }
 
