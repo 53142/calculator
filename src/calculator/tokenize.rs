@@ -178,27 +178,33 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, &'static str> {
     Ok(output)
 }
 
-// Properly separate the letter sequences into different tokens
+// Properly separate the letter sequences into different tokens to properly deal with units placed next to each other
 // Ex: kgsin -> [kg,sin]
 fn get_letter_sequences_to_add(input: &mut Vec<char>) -> Vec<String> {
     println!("input: {:?}", input);
     let mut letter_sequences = Vec::new();
     let mut temp: String = input.iter().collect();
-    
-    loop {
-        for unit in units::UNITS {
-            // If the sequence contains a unit
-            if let Some(i) = temp.find(unit.0) {
-                // Add sequence to output
-                letter_sequences.push(unit.0.to_string());
-                // Delete sequence from temp
-                temp.replace_range(i..unit.0.len(), "");
-                // Re-search the word again
-                break;
-            }
+    // Create list of potential options containing the units and the functions
+    let mut options: Vec<&str> = units::UNITS.to_vec().iter().map(|u| u.0).collect();
+    options.append(&mut FUNCTIONS.map(|f| f.function).to_vec());
+    // Sort by length so the longest item name is first
+    options.sort_by_key(|a| a.len());
+    options.reverse();
+
+    for unit in options {
+        // If the sequence contains a unit
+        if let Some(i) = temp.find(unit) {
+            println!("i: {i}");
+            // Add sequence to output
+            letter_sequences.push(unit.to_string());
+            // Delete sequence from temp
+            // replace with space to ensure adjacent units don't accidentally combine
+            // fixes potential issues like this kkgm -> km
+            temp.replace_range(i..i+unit.len(), " ");
+            println!("New temp: {temp}");
         }
-        break;
     }
+    letter_sequences.push(temp);
     
     letter_sequences
 }
