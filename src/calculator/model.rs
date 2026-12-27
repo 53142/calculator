@@ -33,7 +33,7 @@ pub const OPERATORS: [Operator; 8] = [
     // Unary minus should have lower precedence than '^' so something like `-1^2` isn't evaluated as `(-1)^2`
     Operator {
         operator: "u-",
-        right_associative: true,
+        right_associative: false, // makes more sense as u- 1  so -1 instead of 1 u- so 1-
         precedence: 4,
     },
     Operator {
@@ -41,13 +41,12 @@ pub const OPERATORS: [Operator; 8] = [
         right_associative: false,
         precedence: 7,
     },
-
     // Implicit multiplication operator for units
     Operator {
         operator: "u*",
         right_associative: false,
         precedence: 5,
-    }
+    },
 ];
 
 pub struct FUNCTION {

@@ -1,4 +1,7 @@
-use crate::calculator::{model::{CONSTANTS, FUNCTIONS, OPERATORS}, units};
+use crate::calculator::{
+    model::{CONSTANTS, FUNCTIONS, OPERATORS},
+    units,
+};
 
 // Convert the infix tokens to postfix for evaluation
 // Uses the Shunting Yard Algorithm

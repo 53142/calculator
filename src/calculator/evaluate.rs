@@ -88,12 +88,14 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
                 // Can ignore the first operand that states number of args bc we know the number of args that should be here
                 // TODO: In the future probably implement a check to ensure the correct number of args is the number of detected args
                 // and display a helpful error message if this condition isn't met
-                let supplied_num_args = operand_stack.pop().ok_or("Unable to remove first operand for function (should denote number of args)")?;
+                let supplied_num_args = operand_stack.pop().ok_or(
+                    "Unable to remove first operand for function (should denote number of args)",
+                )?;
                 // Can ignore first operand unit stack bc is for the number of args
                 operand_stack_units.pop();
 
                 let actual_num_args = function.args;
-                
+
                 // If the user entered a different number of arguments than the required number, return because there is an error
                 if supplied_num_args as u8 != actual_num_args {
                     return Err("Invalid number of arguments entered");

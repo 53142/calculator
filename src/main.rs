@@ -1,5 +1,9 @@
 use crossterm::{
-    cursor::{self, MoveLeft, MoveToColumn, MoveUp}, event::{self, Event, KeyCode, KeyEventKind, KeyModifiers}, execute, style::Print, terminal::{Clear, ClearType, disable_raw_mode, enable_raw_mode},
+    cursor::{self, MoveLeft, MoveToColumn, MoveUp},
+    event::{self, Event, KeyCode, KeyEventKind, KeyModifiers},
+    execute,
+    style::Print,
+    terminal::{Clear, ClearType, disable_raw_mode, enable_raw_mode},
 };
 use sysinfo::{ProcessRefreshKind, RefreshKind, System};
 
