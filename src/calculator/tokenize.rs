@@ -46,16 +46,40 @@ pub fn tokenize(input: &str) -> Result<Vec<String>, &'static str> {
             '0'..='9' | '.' => {
                 nums.push(char);
 
-                // If this stored letters and this number can be combined to make a valid function, the user likely typed a function
+                // If this stored letters and this number can be combined to make a valid function, the user might have typed a func
                 let potential_function =
                     letters.iter().collect::<String>() + &nums.iter().collect::<String>();
-                if FUNCTIONS.iter().any(|f| f.function == potential_function) {
+                if is_func(&potential_function) {
+                    if after_val {
+                        output.push("u*".to_string());
+                    }
                     output.push(potential_function);
                     letters.clear();
                     nums.clear();
-                }
 
-                after_val = true;
+                    // There is no implied multiplication directly after functions
+                    // So things like log10( don't result in log10*(
+                    after_val = false;
+                }
+                // Only do implied multiplication if there aren't any chars that could be part of a function
+                else if letters.is_empty() {
+                    after_val = true;
+                }
+                // Not full func but deals with user input like "pi2" to be [pi, u*, 2]
+                else if !FUNCTIONS.iter().any(|f| {
+                    f.function
+                        .starts_with(&potential_function.to_ascii_lowercase())
+                }) {
+                    // Add function and potentially other stuff (prob shouldn't have any) to output
+                    output.append(&mut get_letter_sequences_to_add(
+                        &letters.iter().collect::<String>(),
+                        &mut after_val,
+                    )?);
+                    letters.clear();
+                    // Implicit multiplication
+                    output.push("u*".to_string());
+                    after_val = true;
+                }
             }
             // Send parentheses and commas directly to output
             '(' | ')' | ',' => {

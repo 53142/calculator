@@ -16,11 +16,8 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, &'static str>
     for token in input {
         println!("Token: {token}");
         match token {
-            // If token is a raw number or a number with units, can directly push to output
-            t if units::UNITS
-                .iter()
-                .any(|u| t.replace(u.0, "").parse::<f32>().is_ok()) =>
-            {
+            // If token is a raw number
+            t if t.parse::<f32>().is_ok() => {
                 output.push(t);
             }
             // Functions are pushed directly to operator stack
@@ -102,11 +99,15 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, &'static str>
             // If token is a constant, treat it as a number, replacing it with its value
             t if let Some(c) = CONSTANTS
                 .iter()
-                .find(|c| c.constant.to_ascii_lowercase() == t.to_ascii_lowercase()) =>
+                .find(|c| c.constant.eq_ignore_ascii_case(&t)) =>
             {
                 output.push(c.value.to_string());
             }
-            _ => {}
+            // Treat units as operands
+            t if units::UNITS.iter().any(|u| u.0 == t) => {
+                output.push(t);
+            }
+            _ => return Err("Invalid token!"),
         }
     }
 

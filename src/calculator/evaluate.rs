@@ -2,15 +2,16 @@
 
 use std::f64::consts::PI;
 
-use crate::calculator::model::{FUNCTIONS, OPERATORS};
+use crate::calculator::{
+    model::{FUNCTIONS, OPERATORS, Unit}, units::{self, Dim, Quantity},
+};
 
 pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
     let mut operand_stack: Vec<f64> = Vec::new();
-    let mut operand_stack_units: Vec<Option<&str>> = Vec::new();
-    for i in 0..input.len() {
-        let token = input
-            .get(i)
-            .ok_or("Unable to get token associated with input. How did this happen?")?;
+    let mut operand_stack_units: Vec<Dim> = Vec::new();
+    for token in &input {
+        println!("Postfix token: {token}");
+
         if let Some(operator) = OPERATORS.iter().find(|o| o.operator == token) {
             // Unary minus operators are special and need to be processed differently
             if operator.operator == "u-" {
@@ -18,7 +19,6 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
                     .pop()
                     .ok_or("No operand associated with unary minus")?;
                 operand_stack.push(-a);
-                operand_stack_units.push(None);
                 continue;
             }
             // Factorials also need to be processed differently
@@ -28,31 +28,37 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
                     .ok_or("No operand associated with factorial")?;
                 // temp to determine if working
                 operand_stack.push(factorial(a));
-                operand_stack_units.push(None);
                 continue;
             }
 
-            // Units unused for now
-            // TODO: Implement units later
-            let b = operand_stack.pop().ok_or("Unable to get 2nd operand")?;
-            let _ = operand_stack_units
-                .pop()
-                .ok_or("Unable to get 2nd operand unit")?;
-            let a = operand_stack.pop().ok_or("Unable to get 1st operand")?;
-            let _ = operand_stack_units
-                .pop()
-                .ok_or("Unable to get 1st operand unit")?;
+            let b = Quantity {
+                value: operand_stack.pop().ok_or("Unable to get 2nd operand")?,
+                dim: operand_stack_units
+                    .pop()
+                    .ok_or("Unable to get 2nd operand unit")?,
+            };
+            let a = Quantity {
+                value: operand_stack.pop().ok_or("Unable to get 1st operand")?,
+                dim: operand_stack_units
+                    .pop()
+                    .ok_or("Unable to get 1st operand unit")?,
+            };
 
-            operand_stack.push(match operator.operator {
-                "+" => a + b,
-                "-" => a - b,
-                "*" => a * b,
+            let result = match operator.operator {
+                "+" => (a + b)?,
+                "-" => (a - b)?,
+                "*" | "u*" => a * b,
                 "/" => a / b,
-                "^" => a.powf(b),
+                "^" => Quantity {
+                    value: a.value.powf(b.value),
+                    dim: [0; 3],
+                },
                 // for temp testing
                 _ => return Err("Attempted to use invalid operator"),
-            });
-            operand_stack_units.push(None);
+            };
+
+            operand_stack.push(result.value);
+            operand_stack_units.push(result.dim);
         } else if let Some(function) = FUNCTIONS.iter().find(|f| f.function == token) {
             let mut args = Vec::new();
             let mut args_units = Vec::new();
@@ -116,17 +122,16 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
                 }
             }
 
-            let mut a = *args
+            // Reverse bc args popped from last to first
+            args.reverse();
+            // If there are units, return error because there is no unit support for functions
+            if args_units.iter().any(|a| *a != [0; 3]) {
+                return Err("Functions don't support units!");
+            }
+
+            let a = *args
                 .get(0)
                 .ok_or("Unable to get first operand for function")?;
-            let a_unit = args_units
-                .get(0)
-                .ok_or("Unable to get first operand unit for function")?;
-
-            // Convert units that are in degrees to radians
-            if *a_unit == Some("deg") {
-                a = a.to_radians();
-            }
 
             operand_stack.push(match function.function {
                 // Trig functions
@@ -141,16 +146,9 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
                 "acos" => a.acos(),
                 "atan" => a.atan(),
                 "atan2" => {
-                    let mut b = *args
+                    let b = *args
                         .get(1)
                         .ok_or("Unable to get second operand for function")?;
-                    let b_unit = args_units
-                        .get(1)
-                        .ok_or("Unable to get second operand unit for function")?;
-                    // Convert units that are in degrees to radians
-                    if *b_unit == Some("deg") {
-                        b = b.to_radians();
-                    }
                     a.atan2(b)
                 }
                 "asec" => 1.0 / a.acos(),
@@ -292,33 +290,17 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
                     return Err("Function not yet implemented!");
                 }
             });
-            operand_stack_units.push(None);
+            operand_stack_units.push([0; 3]);
             continue;
-        } else {
-            let mut index = None;
-            for (i, t) in token.chars().enumerate() {
-                if t.is_alphabetic() {
-                    index = Some(i);
-                    break;
-                }
-            }
-            let (num, unit) = if index.is_some() {
-                let (n, u) = token.split_at(index.unwrap());
-                (
-                    n.parse::<f64>()
-                        .map_err(|_| "Unable to parse number with unit")?,
-                    Some(u),
-                )
-            } else {
-                (
-                    token
-                        .parse::<f64>()
-                        .map_err(|_| "Unable to parse number without a unit")?,
-                    None,
-                )
-            };
-            operand_stack.push(num);
-            operand_stack_units.push(unit);
+        } else if let Ok(n) = token.parse::<f64>() { // deal with numbers
+            operand_stack.push(n);
+            // num doesn't have unit
+            operand_stack_units.push([0; 3]);
+        }
+        else { // deal with numbers with units
+            let unit = units::UNITS.iter().find(|u| u.0 == token).ok_or("Unknown unit!")?;
+            operand_stack.push(unit.1);
+            operand_stack_units.push(unit.2);
             continue;
         }
     }
