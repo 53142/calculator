@@ -14,7 +14,7 @@ pub fn infix_to_postfix(input: Vec<String>) -> Result<Vec<String>, &'static str>
     let mut function_operands: Vec<Option<usize>> = Vec::new();
 
     for token in input {
-        println!("Token: {token}");
+        // println!("Token: {token}");
         match token {
             // If token is a raw number
             t if t.parse::<f32>().is_ok() => {

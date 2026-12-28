@@ -149,7 +149,7 @@ fn get_letter_sequences_to_add(
     input: &str,
     after_val: &mut bool,
 ) -> Result<Vec<String>, &'static str> {
-    println!("input: {:?}", input);
+    // println!("input: {:?}", input);
     let mut letter_sequences = Vec::new();
 
     let mut remaining = input;

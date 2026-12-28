@@ -10,7 +10,7 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
     let mut operand_stack: Vec<f64> = Vec::new();
     let mut operand_stack_units: Vec<Dim> = Vec::new();
     for token in &input {
-        println!("Postfix token: {token}");
+        // println!("Postfix token: {token}");
 
         if let Some(operator) = OPERATORS.iter().find(|o| o.operator == token) {
             // Unary minus operators are special and need to be processed differently
@@ -108,7 +108,7 @@ pub fn evaluate(input: Vec<String>) -> Result<f64, &'static str> {
                 }
 
                 for _ in 0..function.args {
-                    println!("Operand_stack: {:?}", operand_stack);
+                    // println!("Operand_stack: {:?}", operand_stack);
                     args.push(
                         operand_stack
                             .pop()
