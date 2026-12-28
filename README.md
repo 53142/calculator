@@ -4,6 +4,7 @@ This is a simple terminal calculator made in Rust. It supports the following fea
 - Order of operations
 - Trigonometric functions (sin, cos, tan, etc.)
 - General functions (mean, median, etc.)
+- Simple units (can do basic operations with single units like 5g+3kg or 5m + 3m*5)
 
 ## Explanation
 Evaluating an expression in this calculator consists of three main stages: tokenization, conversion to postfix, and evaluation.
